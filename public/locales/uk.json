@@ -843,5 +843,18 @@
  "{strength} at departure": "{strength} на виході",
  "{v} km a day": "{v} км на день",
  "← Previous event": "← Попередня подія",
- "↑↓ to move · Enter to open · results move the timeline and the camera to the record": "↑↓, переміщення · Enter, відкрити · результат переносить шкалу часу й камеру до запису"
+ "↑↓ to move · Enter to open · results move the timeline and the camera to the record": "↑↓, переміщення · Enter, відкрити · результат переносить шкалу часу й камеру до запису",
+ "Enter the battlefield": "Увійти на поле бою",
+ "Back to the atlas": "Повернутися до атласу",
+ "Overview": "Загальний вигляд",
+ "Front rank": "Перша шеренга",
+ "1 figure = 1 soldier": "1 фігура = 1 солдат",
+ "1 figure = {n} soldiers": "1 фігура = {n} солдатів",
+ "Numbers from the record. The arrangement on the ground is reconstructed.": "Чисельність за джерелами. Розташування на місцевості реконструйоване.",
+ "Open country": "Відкрита місцевість",
+ "Front on the attack": "Фронт наступає",
+ "Front dug in": "Фронт в окопах",
+ "Front giving ground": "Фронт відступає",
+ "Phase line": "Рубіж за датами",
+ "Where the front stood half a day or more earlier, with its date.": "Де проходив фронт пів дня тому або раніше, з датою."
 }

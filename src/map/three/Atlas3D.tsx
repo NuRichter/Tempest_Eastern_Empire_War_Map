@@ -13,6 +13,13 @@ import { FACTION_COLOR, factionKey } from '@/lib/palette';
 import { landMask, loadFront } from '@/map/field/occupation';
 import { getField, onField } from '@/map/field/fieldStore';
 import { createWarSkin, type WarSkin } from '@/map/three/warSkin';
+import { createFrontline3D, type Frontline3D } from '@/map/three/frontline3d';
+import { createGrade } from '@/map/three/grade';
+import { textSprite } from '@/map/three/sprites';
+import { forcesNear } from '@/map/three/battlefield/layout';
+import { noiseTexture, skyMaterial } from '@/map/three/battlefield/scenery';
+import { BattleStage } from '@/map/three/battlefield/stage';
+import { useBattlefield } from '@/map/three/battlefield/store';
 import { activeFocus, cluster, gatherAction, Spring, useDirector, type Shot } from '@/map/cinematic/director';
 import type { Front } from '@/map/field/front';
 import { forcePositionAt, forceSnapshotAt, inConvoyAt, markerStrengthAt } from '@/simulation/resolver';
@@ -42,6 +49,8 @@ import { pixelRatioFor, samplesFor, useQuality, type QualityLevel } from '@/perf
  *   cities      extruded capitals with crowns, the Labyrinth as a violet portal
  *   sky         sun and moon follow the simulation clock: the long night is night
  *   camera      free orbit, or (auto) the cinematic director's shots in 3D
+ *   dive        closer than the atlas can hold, cloud closes over the view and it
+ *               opens again at life size (battlefield/stage.ts, 1 unit = 1 m)
  */
 
 const WX = 100;
@@ -84,28 +93,6 @@ async function loadRelief(): Promise<Relief> {
   return { w: c.width, h: c.height, v };
 }
 
-function textSprite(text: string, color: string, size = 64, weight = 700): THREE.Sprite {
-  const c = document.createElement('canvas');
-  const g = c.getContext('2d')!;
-  g.font = `${weight} ${size}px "IBM Plex Sans Condensed", system-ui, sans-serif`;
-  const w = Math.ceil(g.measureText(text).width) + 24;
-  c.width = w;
-  c.height = size + 24;
-  g.font = `${weight} ${size}px "IBM Plex Sans Condensed", system-ui, sans-serif`;
-  g.textBaseline = 'middle';
-  g.lineWidth = size * 0.16;
-  g.strokeStyle = 'rgba(0,0,0,0.85)';
-  g.strokeText(text, 12, c.height / 2);
-  g.fillStyle = color;
-  g.fillText(text, 12, c.height / 2);
-  const tex = new THREE.CanvasTexture(c);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, depthWrite: false, transparent: true }));
-  sp.scale.set((w / c.height) * 1.2, 1.2, 1);
-  sp.renderOrder = 10;
-  return sp;
-}
-
 function cloudTexture(): THREE.Texture {
   const c = document.createElement('canvas');
   c.width = c.height = 256;
@@ -129,15 +116,15 @@ const WATER_VERT = `
   varying vec3 vWorld;
   void main() { vec4 w = modelMatrix * vec4(position, 1.0); vWorld = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`;
 const WATER_FRAG = `
-  uniform float uTime; uniform vec3 uDeep; uniform vec3 uShallow; uniform vec3 uSky; uniform vec3 uSun; uniform float uSunPower;
+  uniform sampler2D uNoise; uniform float uTime; uniform vec3 uDeep; uniform vec3 uShallow; uniform vec3 uSky; uniform vec3 uSun; uniform float uSunPower;
   varying vec3 vWorld;
   void main() {
     vec2 p = vWorld.xz;
     float t = uTime;
     vec3 n = normalize(vec3(
-      0.10 * sin(p.x * 0.9 + t * 1.1) + 0.06 * sin(p.x * 2.3 - p.y * 1.7 + t * 1.9) + 0.03 * sin(p.y * 5.1 + t * 2.7),
+      (texture2D(uNoise, p / 11.0 + t * 0.006).r - 0.5) * 0.5 + (texture2D(uNoise, p / 2.6 - t * 0.012).g - 0.5) * 0.35,
       1.0,
-      0.10 * cos(p.y * 0.8 + t * 0.9) + 0.06 * cos(p.y * 2.1 + p.x * 1.3 - t * 1.6) + 0.03 * cos(p.x * 4.7 - t * 2.3)));
+      (texture2D(uNoise, p / 9.0 - t * 0.005).b - 0.5) * 0.5 + (texture2D(uNoise, p / 2.9 + t * 0.011).a - 0.5) * 0.35));
     vec3 view = normalize(cameraPosition - vWorld);
     float fres = pow(1.0 - max(dot(n, view), 0.0), 3.0);
     vec3 col = mix(uDeep, uShallow, 0.35 + 0.25 * n.x);
@@ -148,12 +135,32 @@ const WATER_FRAG = `
     #include <tonemapping_fragment>
     #include <colorspace_fragment>
   }`;
-const SKY_FRAG = `
-  uniform vec3 uTop; uniform vec3 uHorizon; varying vec3 vDir;
-  void main() { float h = clamp(vDir.y * 1.6 + 0.1, 0.0, 1.0); gl_FragColor = vec4(mix(uHorizon, uTop, pow(h, 0.7)), 1.0);
-    #include <colorspace_fragment>
-  }`;
-const SKY_VERT = `varying vec3 vDir; void main() { vDir = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`;
+/** The painted map in relief: rock on the steep, fine relief from noise, so slopes hold up close to the camera. */
+function terrainMaterial(map: THREE.Texture, noise: THREE.Texture): THREE.MeshStandardMaterial {
+  const mat = new THREE.MeshStandardMaterial({ map, roughness: 0.92, metalness: 0.02 });
+  mat.onBeforeCompile = (sh) => {
+    sh.uniforms.uNoise = { value: noise };
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vP; varying vec3 vU;').replace('#include <begin_vertex>', '#include <begin_vertex>\n vP = position; vU = normal;');
+    sh.fragmentShader = sh.fragmentShader
+      .replace('#include <common>', '#include <common>\nuniform sampler2D uNoise; varying vec3 vP; varying vec3 vU; float gB;')
+      .replace('#include <map_fragment>', `#include <map_fragment>
+        vec4 a = texture2D(uNoise, vP.xz / 9.0), b = texture2D(uNoise, vP.xz / 2.3), c = texture2D(uNoise, vP.xz / 0.7);
+        float steep = smoothstep(0.93, 0.7, vU.y);
+        // Ridged noise reads as spurs and gullies on the steep.
+        float g = abs(texture2D(uNoise, vP.xz / 5.0).a - 0.5) * 3.2;
+        diffuseColor.rgb = pow(diffuseColor.rgb, vec3(1.55)) * 0.72;
+        vec3 rock = mix(vec3(0.17, 0.155, 0.145), vec3(0.44, 0.41, 0.38), b.r * 0.6 + g * 0.6);
+        diffuseColor.rgb = mix(diffuseColor.rgb, rock, steep * 0.7 * (1.0 - smoothstep(0.75, 0.95, min(diffuseColor.r, diffuseColor.b))));
+        diffuseColor.rgb *= 0.8 + 0.4 * (a.g * 0.4 + b.g * 0.35 + c.b * 0.25);
+        gB = (b.r * 0.10 + c.r * 0.035) + g * 0.16 * steep;`)
+      .replace('#include <normal_fragment_maps>', `{
+        vec3 dx = dFdx(vViewPosition), dy = dFdy(vViewPosition);
+        vec3 r1 = cross(dy, normal), r2 = cross(normal, dx); float det = dot(dx, r1);
+        normal = normalize(abs(det) * normal + sign(det) * (dFdx(gB) * r1 + dFdy(gB) * r2) * 1.3);
+      }`);
+  };
+  return mat;
+}
 
 interface ForceObj { token: ForceToken; key: string; label: THREE.Sprite | null; labelText: string; x: number; z: number; r: number; air: boolean; tether: THREE.Line | null; moving: boolean; heading: { dx: number; dy: number } | null }
 
@@ -201,7 +208,7 @@ export function Atlas3D({ auto }: { auto: boolean }) {
     renderer.toneMappingExposure = 1.05;
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.shadowMap.enabled = true;
-    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.shadowMap.type = THREE.PCFShadowMap;
     el.appendChild(renderer.domElement);
     renderer.domElement.style.display = 'block';
 
@@ -214,17 +221,22 @@ export function Atlas3D({ auto }: { auto: boolean }) {
     controls.target.set(cx0, 2, cz0);
     controls.enableDamping = true;
     controls.dampingFactor = 0.08;
-    controls.minDistance = 5;
+    controls.minDistance = 2.2;
+    controls.zoomToCursor = true;
     controls.maxDistance = 150;
     controls.maxPolarAngle = 1.42;
     let handsOff = 0;
     controls.addEventListener('start', () => { handsOff = performance.now() + 7000; });
 
     const composer = new EffectComposer(renderer);
-    composer.addPass(new RenderPass(scene, camera));
-    const bloom = new UnrealBloomPass(new THREE.Vector2(el.clientWidth, el.clientHeight), 0.35, 0.5, 0.88);
+    const renderPass = new RenderPass(scene, camera);
+    composer.addPass(renderPass);
+    const bloom = new UnrealBloomPass(new THREE.Vector2(el.clientWidth, el.clientHeight), 0.3, 0.5, 1);
     composer.addPass(bloom);
     composer.addPass(new OutputPass());
+    const grade = createGrade();
+    grade.uniforms.uAspect.value = el.clientWidth / el.clientHeight;
+    composer.addPass(grade);
 
     /* -- light and sky ------------------------------------------------- */
     const hemi = new THREE.HemisphereLight(0xcfe6ff, 0x3b3328, 0.75);
@@ -236,13 +248,16 @@ export function Atlas3D({ auto }: { auto: boolean }) {
     sc.left = -70; sc.right = 70; sc.top = 60; sc.bottom = -60; sc.near = 1; sc.far = 400;
     sun.shadow.bias = -0.0006;
     scene.add(sun, sun.target);
-    const skyMat = new THREE.ShaderMaterial({ uniforms: { uTop: { value: new THREE.Color(0x2b5f93) }, uHorizon: { value: new THREE.Color(0xc6dcea) } }, vertexShader: SKY_VERT, fragmentShader: SKY_FRAG, side: THREE.BackSide, depthWrite: false, fog: false });
+    const noise = noiseTexture();
+    const skyMat = skyMaterial(noise);
     const sky = new THREE.Mesh(new THREE.SphereGeometry(500, 32, 16), skyMat);
+    sky.frustumCulled = false;
+    sky.renderOrder = -1;
     scene.add(sky);
 
     /* -- sea ---------------------------------------------------------- */
     const waterMat = new THREE.ShaderMaterial({
-      uniforms: { uTime: { value: 0 }, uDeep: { value: new THREE.Color(0x14506e) }, uShallow: { value: new THREE.Color(0x3d8fb0) }, uSky: { value: new THREE.Color(0xc6dcea) }, uSun: { value: new THREE.Vector3(1, 1, 0.5) }, uSunPower: { value: 1.6 } },
+      uniforms: { uNoise: { value: noise }, uTime: { value: 0 }, uDeep: { value: new THREE.Color(0x14506e) }, uShallow: { value: new THREE.Color(0x3d8fb0) }, uSky: { value: new THREE.Color(0xc6dcea) }, uSun: { value: new THREE.Vector3(1, 1, 0.5) }, uSunPower: { value: 1.6 } },
       vertexShader: WATER_VERT,
       fragmentShader: WATER_FRAG,
       transparent: true,
@@ -271,6 +286,8 @@ export function Atlas3D({ auto }: { auto: boolean }) {
     let terrain: THREE.Mesh | null = null;
     let warSkin: WarSkin | null = null;
     let unsubField: (() => void) | null = null;
+    let line3d: Frontline3D | null = null;
+    let stage: BattleStage | null = null;
 
     const forces = new Map<string, ForceObj>();
     const battleFx: { group: THREE.Group; ring: THREE.Mesh; sparks: THREE.Points; light: THREE.PointLight; id: string }[] = [];
@@ -293,16 +310,24 @@ export function Atlas3D({ auto }: { auto: boolean }) {
         pos.setY(i, (r.v[fy * r.w + fx] - SEA_ENC) * HS);
       }
       geo.computeVertexNormals();
-      terrain = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map: tex, roughness: 0.92, metalness: 0.02 }));
+      terrain = new THREE.Mesh(geo, terrainMaterial(tex, noise));
       terrain.receiveShadow = true;
       terrain.castShadow = true;
       scene.add(terrain);
       // The war layer is a shader fed by the field worker (see warSkin.ts): nothing is painted per frame.
-      warSkin = createWarSkin(geo, data!, landMask(data!), 0.82);
+      warSkin = createWarSkin(geo, data!, landMask(data!, f), 0.82);
       scene.add(warSkin.mesh);
+      line3d = createFrontline3D(WX, WZ, (x, y) => sampleHeight(relief, x, y));
+      scene.add(line3d.group);
+      let lineAt = 0, lineTimer = 0;
       const feed = () => {
         const field = getField();
         if (warSkin && front) warSkin.setField(front, field ? field.fields : null, field?.packed);
+        // The line's geometry is rebuilt at most ten times a second; the ground under it moves every frame.
+        window.clearTimeout(lineTimer);
+        const draw = () => { if (!disposed) { lineAt = performance.now(); line3d?.set(getField()?.frontline ?? null); } };
+        if (performance.now() - lineAt > 100) draw();
+        else lineTimer = window.setTimeout(draw, 100);
       };
       unsubField = onField(feed);
       feed();
@@ -321,14 +346,14 @@ export function Atlas3D({ auto }: { auto: boolean }) {
         if (st.kind === 'labyrinth') {
           const [x, z] = toWorld(st.x, st.y);
           portal.group.position.set(x, h + 0.2, z);
-          const ring = new THREE.Mesh(new THREE.TorusGeometry(0.9, 0.11, 16, 64), new THREE.MeshStandardMaterial({ color: 0x9d7bff, emissive: 0x7b4dff, emissiveIntensity: 2.4 }));
+          const ring = new THREE.Mesh(new THREE.TorusGeometry(0.9, 0.11, 16, 64), new THREE.MeshStandardMaterial({ color: 0x9d7bff, emissive: 0x7b4dff, emissiveIntensity: 1.1 }));
           ring.rotation.x = Math.PI / 2;
           const disc = new THREE.Mesh(new THREE.CircleGeometry(0.85, 48), new THREE.MeshBasicMaterial({ color: 0x6f3cff, transparent: true, opacity: 0.45, blending: THREE.AdditiveBlending, depthWrite: false }));
           disc.rotation.x = -Math.PI / 2;
           disc.position.y = 0.02;
-          const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.8, 14, 24, 1, true), new THREE.MeshBasicMaterial({ color: 0x8f6bff, transparent: true, opacity: 0.18, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
+          const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.8, 14, 24, 1, true), new THREE.MeshBasicMaterial({ color: 0x8f6bff, transparent: true, opacity: 0.06, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
           beam.position.y = 7;
-          const light = new THREE.PointLight(0x8a5cff, 30, 14, 2);
+          const light = new THREE.PointLight(0x8a5cff, 8, 8, 2);
           light.position.y = 1.2;
           portal.group.add(ring, disc, beam, light);
           portal.ring = ring;
@@ -340,7 +365,7 @@ export function Atlas3D({ auto }: { auto: boolean }) {
         const tall = st.kind === 'capital' ? 0.55 : 0.32;
         const geo = new THREE.ExtrudeGeometry(shape, { depth: tall, bevelEnabled: true, bevelSize: 0.05, bevelThickness: 0.05, bevelSegments: 1 });
         geo.rotateX(-Math.PI / 2);
-        const city = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: st.kind === 'capital' ? 0xe8dcc0 : 0xcfc8b8, roughness: 0.7, emissive: st.kind === 'capital' ? 0x3a2a08 : 0x000000 }));
+        const city = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: st.kind === 'capital' ? 0xb9a884 : 0x9f9886, roughness: 0.7, emissive: st.kind === 'capital' ? 0x1a1204 : 0x000000 }));
         city.position.y = h;
         city.castShadow = true;
         city.receiveShadow = true;
@@ -521,6 +546,11 @@ export function Atlas3D({ auto }: { auto: boolean }) {
     const onUp = (e: PointerEvent) => {
       if (!downAt || Math.hypot(e.clientX - downAt.x, e.clientY - downAt.y) > 5) return;
       const rect = renderer.domElement.getBoundingClientRect();
+      if (mode !== 'atlas') {
+        const id = stage?.pick(((e.clientX - rect.left) / rect.width) * 2 - 1, -((e.clientY - rect.top) / rect.height) * 2 + 1);
+        if (id) useSimulation.getState().select({ kind: 'character', id });
+        return;
+      }
       pointer.set(((e.clientX - rect.left) / rect.width) * 2 - 1, -((e.clientY - rect.top) / rect.height) * 2 + 1);
       raycaster.setFromCamera(pointer, camera);
       const targets = [...[...forces.values()].map((o) => o.token.group), ...strategic.map((m) => m.group), ...[...standees.values()].map((s) => s.group)];
@@ -633,18 +663,23 @@ export function Atlas3D({ auto }: { auto: boolean }) {
       const az = ((hour - 6) / 12) * Math.PI;
       sun.position.set(Math.cos(az) * 120, 30 + Math.max(elev, 0.15) * 90, 40);
       sun.target.position.set(0, 0, 0);
-      sun.intensity = 0.9 + day * 1.7;
+      sun.intensity = 0.9 + day * 1.05;
       sun.color.setHex(day > 0.5 ? 0xfff1d6 : 0xb8c8ff);
-      hemi.intensity = 0.55 + day * 0.35;
+      hemi.intensity = 0.5 + day * 0.12;
       const top = nightTop.clone().lerp(dayTop, day);
       const hor = nightHor.clone().lerp(dayHor, day).lerp(duskHor, dusk * (1 - day * 0.5));
       skyMat.uniforms.uTop.value.copy(top);
       skyMat.uniforms.uHorizon.value.copy(hor);
+      skyMat.uniforms.uSun.value.copy(sun.position).normalize();
+      skyMat.uniforms.uSunColor.value.copy(sun.color).multiplyScalar(0.25 + day);
+      skyMat.uniforms.uNight.value = 1 - day;
+      grade.uniforms.uNight.value = 1 - day;
       (scene.fog as THREE.FogExp2).color.copy(hor);
       waterMat.uniforms.uSky.value.copy(hor);
       waterMat.uniforms.uSun.value.copy(sun.position).normalize();
       waterMat.uniforms.uSunPower.value = 0.3 + day * 1.4;
       renderer.toneMappingExposure = 0.95 + day * 0.15;
+      warSkin?.setLight(sun.position, day);
       bloom.strength = 0.28 + (1 - day) * 0.3; // glows carry the night
       for (const c of clouds) (c.material as THREE.SpriteMaterial).opacity = 0.08 + day * 0.16;
     }
@@ -680,6 +715,84 @@ export function Atlas3D({ auto }: { auto: boolean }) {
       plan = { x, z, d: Math.min(120, d), el: reduce ? 0.9 : el, shot, fronts: strong.length };
     }
 
+    /* -- the dive to the battlefield ------------------------------------ */
+    let mode: 'atlas' | 'in' | 'field' | 'out' = 'atlas';
+    let veil = 0;
+    let fieldSince = 0;
+    let lastWarm = 0;
+    const openStage = (): BattleStage => (stage ??= new BattleStage(data!, relief!, renderer.domElement, el!.clientWidth / el!.clientHeight, useQuality.getState().level));
+    const targetXY = (): [number, number] => [controls.target.x / WX + 0.5, controls.target.z / WZ + 0.5];
+    function dive(T: number): void {
+      if (mode !== 'atlas' || !relief) return;
+      const st = openStage();
+      st.prepare(st.siteFor(...targetXY(), T), T);
+      mode = 'in';
+      controls.enabled = false;
+      useBattlefield.setState({ phase: 'diving' });
+    }
+    /** Runs the change of scale. True while the battlefield is what is drawn. */
+    function transition(now: number, dt: number, T: number): boolean {
+      const cmd = useBattlefield.getState().command;
+      if (cmd) {
+        useBattlefield.setState({ command: null });
+        if (cmd.type === 'dive') dive(T);
+        else if (cmd.type === 'leave') { if (mode === 'field') mode = 'out'; } else if (mode === 'field') stage!.command(cmd);
+      }
+      const distance = camera.position.distanceTo(controls.target);
+      if (mode === 'atlas' && relief) {
+        if (autoRef.current && now > handsOff) {
+          // The film goes down for battles and turning points, where there is an army to see.
+          if ((plan.shot === 'BATTLE' || plan.shot === 'IMPACT') && now - fieldSince > 9000 && distance < plan.d * 1.35 && forcesNear(data!, plan.x / WX + 0.5, plan.z / WZ + 0.5, T).length) dive(T);
+        } else if (distance < 3) dive(T);
+        else if (distance < 8 && now - lastWarm > 500) {
+          // Close enough to want it soon: build the ground ahead of time.
+          lastWarm = now;
+          const st = openStage();
+          st.prepare(st.siteFor(...targetXY(), T), T);
+        }
+      }
+      if (mode === 'in') {
+        veil = Math.min(1, veil + dt / (reduce ? 0.25 : 1.1));
+        camera.position.lerp(controls.target, Math.min(0.5, dt * 0.9));
+        if (veil >= 1 && stage!.ready) {
+          mode = 'field';
+          fieldSince = now;
+          stage!.enter(Math.atan2(camera.position.x - controls.target.x, camera.position.z - controls.target.z));
+          renderPass.scene = stage!.scene;
+          renderPass.camera = stage!.camera;
+          useBattlefield.setState({ phase: 'field' });
+        }
+      } else if (mode === 'field') {
+        veil = Math.max(0, veil - dt / (reduce ? 0.25 : 1.7));
+        if (autoRef.current && now - lastPlan > 400) {
+          lastPlan = now;
+          planShot(T);
+          if (useDirector.getState().shot !== plan.shot) useDirector.setState({ shot: plan.shot, fronts: plan.fronts });
+          const site = stage!.site!, here = Math.hypot(plan.x / WX + 0.5 - site.x, plan.z / WZ + 0.5 - site.y) < 0.02;
+          if (now - fieldSince > 15000 && !(here && ['BATTLE', 'IMPACT', 'AFTERMATH'].includes(plan.shot))) mode = 'out';
+        }
+      } else if (mode === 'out') {
+        veil = Math.min(1, veil + dt / (reduce ? 0.25 : 0.9));
+        if (veil >= 1) {
+          const az = stage!.leave(), site = stage!.site!;
+          const [x, z] = toWorld(site.x, site.y), y = sampleHeight(relief, site.x, site.y), d = autoRef.current ? 26 : 8;
+          controls.target.set(x, y, z);
+          camera.position.set(x + Math.sin(az) * d * 0.72, y + d * 0.7, z + Math.cos(az) * d * 0.72);
+          s.d.x = d; s.x.x = x; s.z.x = z; s.el.x = 0.77;
+          controls.enabled = true;
+          renderPass.scene = scene;
+          renderPass.camera = camera;
+          mode = 'atlas';
+          fieldSince = now;
+          lastPaint = -1;
+          useBattlefield.setState({ phase: 'atlas' });
+        }
+      } else veil = Math.max(0, veil - dt / 1.4);
+      grade.uniforms.uVeil.value = veil;
+      grade.uniforms.uTime.value = (now - t0) / 1000;
+      return renderPass.scene !== scene;
+    }
+
     /* -- loop ---------------------------------------------------------- */
     let lastPaintAt = 0;
     let lastSync = -1;
@@ -692,6 +805,14 @@ export function Atlas3D({ auto }: { auto: boolean }) {
       prev = now;
       const st = useSimulation.getState();
       const T = st.clock?.frame ?? st.frame;
+      if (transition(now, dt, T)) {
+        if (stage!.update(now, dt, T, autoRef.current, reduce) && mode === 'field') mode = 'out';
+        renderer.toneMappingExposure = 1.02 + stage!.night * 0.45;
+        bloom.strength = 0.22 + stage!.night * 0.25;
+        grade.uniforms.uNight.value = stage!.night;
+        composer.render();
+        return;
+      }
       if (Math.abs(T - lastPaint) > 0.4 && (now - lastPaintAt > 110 || lastPaint < 0)) {
         lastPaint = T;
         lastPaintAt = now;
@@ -732,16 +853,19 @@ export function Atlas3D({ auto }: { auto: boolean }) {
       syncBattles(T, now);
       if (portal.ring) {
         portal.ring.rotation.z += dt * 0.8;
-        portal.light!.intensity = 26 + Math.sin(now / 400) * 8;
+        portal.light!.intensity = 7 + Math.sin(now / 400) * 2;
       }
       for (const c of clouds) {
         c.position.x += dt * 0.6;
         if (c.position.x > WX * 0.75) c.position.x = -WX * 0.75;
       }
       waterMat.uniforms.uTime.value = (now - t0) / 1000;
+      skyMat.uniforms.uTime.value = (now - t0) / 1000;
+      line3d?.tick((now - t0) / 1000, camera.position.distanceTo(controls.target));
 
       // Camera: the director's shot when auto and the reader is not driving.
-      if (autoRef.current && now > handsOff) {
+      if (mode === 'in') camera.lookAt(controls.target);
+      else if (autoRef.current && now > handsOff) {
         if (now - lastPlan > 250) {
           lastPlan = now;
           planShot(T);
@@ -772,6 +896,7 @@ export function Atlas3D({ auto }: { auto: boolean }) {
       composer.setPixelRatio(pr);
       bloom.enabled = level > 0;
       warSkin?.setSamples(samplesFor(level));
+      stage?.setQuality(level);
     };
     applyQuality(useQuality.getState().level);
     const unsubQuality = useQuality.subscribe((q) => applyQuality(q.level));
@@ -795,10 +920,12 @@ export function Atlas3D({ auto }: { auto: boolean }) {
       composer.setSize(w, h);
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
+      grade.uniforms.uAspect.value = w / h;
+      if (stage) { stage.camera.aspect = w / h; stage.camera.updateProjectionMatrix(); }
     };
     const ro = new ResizeObserver(onResize);
     ro.observe(el);
-    (window as unknown as { __atlas3d?: unknown }).__atlas3d = { camera, controls, scene };
+    (window as unknown as { __atlas3d?: unknown }).__atlas3d = { camera, controls, scene, field: () => ({ mode, stage }) };
 
     return () => {
       disposed = true;
@@ -809,6 +936,10 @@ export function Atlas3D({ auto }: { auto: boolean }) {
       renderer.domElement.removeEventListener('pointerdown', onDown);
       renderer.domElement.removeEventListener('pointerup', onUp);
       warSkin?.dispose();
+      line3d?.dispose();
+      stage?.dispose();
+      noise.dispose();
+      grade.dispose();
       ro.disconnect();
       controls.dispose();
       scene.traverse((o) => {

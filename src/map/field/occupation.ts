@@ -27,6 +27,8 @@ import {
   type FrontFields,
   type FrontFile,
 } from '@/map/field/front';
+import { contestedTerritories } from '@/map/field/frontline';
+import { warpAt } from '@/map/field/warp';
 import { fetchVerified, safeJsonParse } from '@/security/fetch';
 
 /** Paint canvas: a fixed pixel budget spread over the visible window of the map. */
@@ -109,12 +111,23 @@ function ensureOwnerGrid(data: Dataset): Int8Array {
   return ownerGrid;
 }
 
-/** Land of the traced territories at the Base Map resolution (255 land, 0 sea), for the GPU layer. */
-export function landMask(data: Dataset): { data: Uint8Array; w: number; h: number } {
+/**
+ * Land of the traced territories at the Base Map resolution, for the GPU layer:
+ * 255 where ground changes hands in this war, 128 other land, 0 sea. Held ground
+ * is clipped to the 255, so its edge follows the old border and the shore exactly.
+ */
+export function landMask(data: Dataset, front: Front | null): { data: Uint8Array; w: number; h: number } {
   const owner = ensureOwnerGrid(data);
   const out = new Uint8Array(owner.length);
-  for (let i = 0; i < owner.length; i += 1) out[i] = owner[i] >= 0 ? 255 : 0;
+  const contested = contestedFor(data, front);
+  for (let i = 0; i < owner.length; i += 1) out[i] = owner[i] < 0 ? 0 : contested[owner[i]] ? 255 : 128;
   return { data: out, w: MASK_W, h: MASK_H };
+}
+
+/** Per dataset territory: does ground in it ever change hands? */
+function contestedFor(data: Dataset, front: Front | null): boolean[] {
+  const ids = front ? new Set([...contestedTerritories(front)].map((i) => front.territoryIds[i])) : null;
+  return data.territories.map((t) => (ids ? ids.has(t.id) : true));
 }
 
 let fieldsCache: FrontFields | null = null;
@@ -183,6 +196,7 @@ export function paintField(canvas: HTMLCanvasElement, data: Dataset, field: Fiel
   const sctx = scratch.getContext('2d', { willReadFrequently: true })!;
   if (!image) image = sctx.createImageData(CANVAS_W, CANVAS_H);
   const owner = ensureOwnerGrid(data);
+  const contested = contestedFor(data, front);
   const px = image.data;
   px.fill(0);
   const cw = front.w;
@@ -220,14 +234,18 @@ export function paintField(canvas: HTMLCanvasElement, data: Dataset, field: Fiel
   for (let y = ya; y <= yb; y += 1) {
     const my = rowM[y];
     if (my < 0) continue;
-    const gy = rowI0[y];
-    const ty = rowT[y];
-    const row = gy * cw;
     for (let x = xa; x <= xb; x += 1) {
       const mx = colM[x];
-      if (mx < 0 || owner[my * MASK_W + mx] < 0) continue;
-      const gx = colI0[x];
-      const tx = colT[x];
+      if (mx < 0) continue;
+      const own = owner[my * MASK_W + mx];
+      if (own < 0 || !contested[own]) continue;
+      // The same displaced lookup as the shader and the traced lines (warp.ts).
+      const cu = colI0[x] + colT[x], cv = rowI0[y] + rowT[y];
+      const [wx, wy] = warpAt(cu + 0.5, cv + 0.5);
+      const qx = Math.min(cw - 1.0011, Math.max(0, cu + wx)), qy = Math.min(ch - 1.0011, Math.max(0, cv + wy));
+      const gx = Math.floor(qx), gy = Math.floor(qy);
+      const tx = qx - gx, ty = qy - gy;
+      const row = gy * cw;
       const i = row + gx;
       const w00 = (1 - tx) * (1 - ty);
       const w10 = tx * (1 - ty);

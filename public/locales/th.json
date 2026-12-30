@@ -843,5 +843,18 @@
  "{strength} at departure": "{strength} ตอนออกเดินทาง",
  "{v} km a day": "{v} กม. ต่อวัน",
  "← Previous event": "← เหตุการณ์ก่อนหน้า",
- "↑↓ to move · Enter to open · results move the timeline and the camera to the record": "↑↓ เพื่อเลื่อน · Enter เพื่อเปิด · ผลลัพธ์จะพาไทม์ไลน์และกล้องไปยังบันทึกนั้น"
+ "↑↓ to move · Enter to open · results move the timeline and the camera to the record": "↑↓ เพื่อเลื่อน · Enter เพื่อเปิด · ผลลัพธ์จะพาไทม์ไลน์และกล้องไปยังบันทึกนั้น",
+ "Enter the battlefield": "เข้าสู่สมรภูมิ",
+ "Back to the atlas": "กลับไปที่แผนที่",
+ "Overview": "ภาพรวม",
+ "Front rank": "แถวหน้า",
+ "1 figure = 1 soldier": "1 ตัว = ทหาร 1 นาย",
+ "1 figure = {n} soldiers": "1 ตัว = ทหาร {n} นาย",
+ "Numbers from the record. The arrangement on the ground is reconstructed.": "จำนวนมาจากบันทึก การจัดทัพบนพื้นดินเป็นการสร้างขึ้นใหม่",
+ "Open country": "พื้นที่โล่ง",
+ "Front on the attack": "แนวรบกำลังรุก",
+ "Front dug in": "แนวรบในสนามเพลาะ",
+ "Front giving ground": "แนวรบกำลังถอย",
+ "Phase line": "เส้นระยะ",
+ "Where the front stood half a day or more earlier, with its date.": "ตำแหน่งแนวรบเมื่อครึ่งวันก่อนหรือนานกว่านั้น พร้อมวันที่"
 }

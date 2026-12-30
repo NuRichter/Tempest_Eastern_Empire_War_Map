@@ -843,5 +843,18 @@
  "{strength} at departure": "{strength} alla partenza",
  "{v} km a day": "{v} km al giorno",
  "← Previous event": "← Evento precedente",
- "↑↓ to move · Enter to open · results move the timeline and the camera to the record": "↑↓ per spostarti · Invio per aprire · i risultati portano linea temporale e telecamera sulla scheda"
+ "↑↓ to move · Enter to open · results move the timeline and the camera to the record": "↑↓ per spostarti · Invio per aprire · i risultati portano linea temporale e telecamera sulla scheda",
+ "Enter the battlefield": "Entra nel campo di battaglia",
+ "Back to the atlas": "Torna all’atlante",
+ "Overview": "Panoramica",
+ "Front rank": "Prima fila",
+ "1 figure = 1 soldier": "1 figura = 1 soldato",
+ "1 figure = {n} soldiers": "1 figura = {n} soldati",
+ "Numbers from the record. The arrangement on the ground is reconstructed.": "Numeri dalle fonti. La disposizione sul terreno è ricostruita.",
+ "Open country": "Campo aperto",
+ "Front on the attack": "Fronte all’attacco",
+ "Front dug in": "Fronte trincerato",
+ "Front giving ground": "Fronte in ripiegamento",
+ "Phase line": "Linea di fase",
+ "Where the front stood half a day or more earlier, with its date.": "Dove si trovava il fronte mezza giornata prima o più, con la data."
 }

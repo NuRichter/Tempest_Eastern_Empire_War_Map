@@ -843,5 +843,18 @@
  "{strength} at departure": "{strength} la plecare",
  "{v} km a day": "{v} km pe zi",
  "← Previous event": "← Evenimentul anterior",
- "↑↓ to move · Enter to open · results move the timeline and the camera to the record": "↑↓ pentru navigare · Enter pentru deschidere · rezultatele duc cronologia și camera la înregistrare"
+ "↑↓ to move · Enter to open · results move the timeline and the camera to the record": "↑↓ pentru navigare · Enter pentru deschidere · rezultatele duc cronologia și camera la înregistrare",
+ "Enter the battlefield": "Intră pe câmpul de luptă",
+ "Back to the atlas": "Înapoi la atlas",
+ "Overview": "Vedere de ansamblu",
+ "Front rank": "Primul rând",
+ "1 figure = 1 soldier": "1 figură = 1 soldat",
+ "1 figure = {n} soldiers": "1 figură = {n} soldați",
+ "Numbers from the record. The arrangement on the ground is reconstructed.": "Cifrele provin din surse. Dispunerea pe teren este reconstituită.",
+ "Open country": "Câmp deschis",
+ "Front on the attack": "Front în atac",
+ "Front dug in": "Front fortificat în tranșee",
+ "Front giving ground": "Front în retragere",
+ "Phase line": "Linie de fază",
+ "Where the front stood half a day or more earlier, with its date.": "Unde se afla frontul cu o jumătate de zi sau mai mult în urmă, cu data."
 }

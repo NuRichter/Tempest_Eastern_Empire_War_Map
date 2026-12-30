@@ -8,7 +8,8 @@
  *   territories   a canvas repainted only when a territory's role changes
  *   held ground   the same shader as the 2D map (FIELD_GLSL), fed by the field
  *                 worker's result (no second evaluation)
- *   fronts        the zero contour of the empire and allied fields, traced in
+ *   fronts        a warm glow along the zero contour of the fields; the line itself
+ *                 is geometry (frontline3d.ts). The contour is traced in
  *                 the shader at constant screen width; the bloom pass makes
  *                 the hot core glow
  */
@@ -25,8 +26,10 @@ const VERT = /* glsl */ `
 #include <common>
 #include <fog_pars_vertex>
 varying vec2 v_sim;
+varying vec3 v_n;
 void main() {
   v_sim = vec2(uv.x, 1.0 - uv.y);
+  v_n = normal;
   vec4 mvPosition = modelViewMatrix * vec4(position, 1.0);
   gl_Position = projectionMatrix * mvPosition;
   #include <fog_vertex>
@@ -45,6 +48,9 @@ ${FIELD_GLSL}
 #include <common>
 #include <fog_pars_fragment>
 varying vec2 v_sim;
+varying vec3 v_n;
+uniform vec3 u_sun;
+uniform float u_day;
 
 // A line along the zero contour of v, about 'px' screen pixels wide.
 float contour(float v, float px) {
@@ -67,16 +73,15 @@ void main() {
     float land = landAt(v_sim) * landAt(v_sim + ex) * landAt(v_sim - ex) * landAt(v_sim + ey) * landAt(v_sim - ey);
     if (land > 0.0) {
       vec4 f = sampleFields(v_sim);
-      float core = max(contour(f.x, 1.6), contour(f.y, 1.6));
       float glow = max(contour(f.x, 7.0), contour(f.y, 7.0));
       vec3 hot = vec3(1.0, 0.84, 0.59);
       rgb = mix(rgb, hot, glow * 0.45);
       a = max(a, glow * 0.35);
-      rgb = mix(rgb, vec3(1.6), core);               // over 1: the bloom pass lifts it
-      a = max(a, core * 0.95);
     }
   }
-  gl_FragColor = vec4(rgb, a);
+  // The colours lie on the relief, so they take its light and shade.
+  float lit = max(dot(normalize(v_n), u_sun), 0.0);
+  gl_FragColor = vec4(rgb * mix(0.62 + 0.35 * lit, 0.42 + 0.72 * lit, u_day), a);
   #include <fog_fragment>
   gl_FragColor.rgb *= gl_FragColor.a;               // premultiplied blending
 }
@@ -88,6 +93,7 @@ export interface WarSkin {
   updateTerritories(T: number): void;
   setField(front: Front, fields: FrontFields | null, packed?: { fields: Float32Array; pale: Uint8Array }): void;
   setSamples(n: number): void;
+  setLight(sun: THREE.Vector3, day: number): void;
   dispose(): void;
 }
 
@@ -131,6 +137,8 @@ export function createWarSkin(geo: THREE.BufferGeometry, data: Dataset, mask: { 
     u_alpha: { value: alpha },
     u_gradient: { value: 1 },
     u_samples: { value: 4 },
+    u_sun: { value: new THREE.Vector3(0, 1, 0) },
+    u_day: { value: 1 },
     fogDensity: { value: 0.00025 },
     fogNear: { value: 1 },
     fogFar: { value: 2000 },
@@ -170,7 +178,7 @@ export function createWarSkin(geo: THREE.BufferGeometry, data: Dataset, mask: { 
         const seg = segs[i];
         if (seg.role === 'UNINVOLVED') return;
         g.fillStyle = FACTION_COLOR[factionKey(seg.controller)];
-        g.globalAlpha = seg.role === 'BELLIGERENT' ? 0.34 : 0.2;
+        g.globalAlpha = seg.role === 'BELLIGERENT' ? 0.55 : 0.45;
         g.beginPath();
         for (const poly of t.geometry.coordinates) for (const ring of poly) ring.forEach(([x, y], k) => (k ? g.lineTo(x * W, y * H) : g.moveTo(x * W, y * H)));
         g.fill('evenodd');
@@ -211,6 +219,10 @@ export function createWarSkin(geo: THREE.BufferGeometry, data: Dataset, mask: { 
       fieldsTex!.needsUpdate = true;
       paleTex!.needsUpdate = true;
       uniforms.u_hasField.value = 1;
+    },
+    setLight(sun, day) {
+      uniforms.u_sun.value.copy(sun).normalize();
+      uniforms.u_day.value = day;
     },
     setSamples(n: number) {
       uniforms.u_samples.value = n;

@@ -843,5 +843,18 @@
  "{strength} at departure": "出発時 {strength}",
  "{v} km a day": "1日 {v} km",
  "← Previous event": "← 前のイベント",
- "↑↓ to move · Enter to open · results move the timeline and the camera to the record": "↑↓ で移動 · Enter で開く · 選ぶとタイムラインとカメラがその記録へ移動します"
+ "↑↓ to move · Enter to open · results move the timeline and the camera to the record": "↑↓ で移動 · Enter で開く · 選ぶとタイムラインとカメラがその記録へ移動します",
+ "Enter the battlefield": "戦場に入る",
+ "Back to the atlas": "アトラスに戻る",
+ "Overview": "全景",
+ "Front rank": "最前列",
+ "1 figure = 1 soldier": "1体 = 兵士1人",
+ "1 figure = {n} soldiers": "1体 = 兵士{n}人",
+ "Numbers from the record. The arrangement on the ground is reconstructed.": "兵数は記録に基づく。地上の配置は再構成。",
+ "Open country": "開けた土地",
+ "Front on the attack": "攻勢中の前線",
+ "Front dug in": "塹壕で固めた前線",
+ "Front giving ground": "後退中の前線",
+ "Phase line": "フェーズライン",
+ "Where the front stood half a day or more earlier, with its date.": "半日以上前の前線の位置と日付。"
 }

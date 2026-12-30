@@ -245,13 +245,49 @@ PAL = {
     'grass': hexc('#cde4ad'), 'meadow': hexc('#d9eabb'), 'steppe': hexc('#dfe6bf'), 'barren': hexc('#e8dcb6'),
     'forest': hexc('#a9cf8e'), 'deep_forest': hexc('#8dbf78'), 'tree': hexc('#6e9f5c'),
     'upland': hexc('#ddd8c4'), 'rock': hexc('#cbc3b4'), 'snow': hexc('#f7f9fb'), 'tundra': hexc('#e3e8e2'),
-    'river': hexc('#8ec3e2'),
+    'river': hexc('#8ec3e2'), 'marsh': hexc('#a3c9a8'), 'bank': hexc('#7f9f86'),
 }
 
 
 def smooth(e0: float, e1: float, x: np.ndarray) -> np.ndarray:
     t = np.clip((x - e0) / (e1 - e0), 0, 1)
     return t * t * (3 - 2 * t)
+
+
+def cell_hash(ix: np.ndarray, iy: np.ndarray, seed: int) -> np.ndarray:
+    v = np.sin(ix * 127.1 + iy * 311.7 + seed * 74.7) * 43758.5453
+    return (v - np.floor(v)).astype(np.float32)
+
+
+def gullies(x: np.ndarray, y: np.ndarray, gx: np.ndarray, gy: np.ndarray, size_km: float, seed: int) -> np.ndarray:
+    """Noise stripes laid down the slope (gx, gy), -1..1: the look of water erosion without simulating it
+    (cosine waves around jittered cell points, after R. S. Johansen's erosion filter)."""
+    px, py = x * KM_X / size_km, y * KM_Y / size_km
+    ln = np.hypot(gx, gy) + 1e-6
+    ax, ay = -gy / ln, gx / ln
+    cx, cy = np.floor(px), np.floor(py)
+    num, den = np.zeros_like(px), np.zeros_like(px)
+    for j in (-1, 0, 1):
+        for i in (-1, 0, 1):
+            dx = px - (cx + i + 0.5 + (cell_hash(cx + i, cy + j, seed) - 0.5) * 0.9)
+            dy = py - (cy + j + 0.5 + (cell_hash(cx + i, cy + j, seed + 1) - 0.5) * 0.9)
+            k = np.exp(-2.2 * (dx * dx + dy * dy))
+            num += k * np.cos((dx * ax + dy * ay) * 2 * np.pi)
+            den += k
+    return num / np.maximum(den, 1e-4)
+
+
+def meander(line: list, seed: int) -> list:
+    """A traced river with the bends its 40 km vertices leave out: up to about 6 km either side, pinned at both ends."""
+    pts = chaikin(np.array(line, np.float32), 5)
+    km = pts * np.array([KM_X, KM_Y], np.float32)
+    seg = np.hypot(*np.diff(km, axis=0).T)
+    s = np.concatenate([[0], np.cumsum(seg)])
+    t = np.gradient(km, axis=0)
+    n = np.stack([-t[:, 1], t[:, 0]], 1) / (np.hypot(t[:, 0], t[:, 1])[:, None] + 1e-6)
+    pin = np.minimum(1, np.minimum(s, s[-1] - s) / 25)
+    off = (np.sin(s / 6.1 + seed) * 3.4 + np.sin(s / 2.7 + seed * 2.1) * 1.5 + np.sin(s / 14.3 + seed * 0.7) * 2.2) * pin
+    return ((km + n * off[:, None]) / np.array([KM_X, KM_Y])).tolist()
 
 
 def render(F: dict, M: np.ndarray, x: np.ndarray, y: np.ndarray, km_px: float, geo: dict, ox: float, oy: float, sx: float, sy: float) -> np.ndarray:
@@ -266,6 +302,12 @@ def render(F: dict, M: np.ndarray, x: np.ndarray, y: np.ndarray, km_px: float, g
     # Fine relief: small ridges where the ground is already high.
     hi = smooth(300, 1600, h)
     det = fbm(x, y, 16, 4, seed=3, ridged=True)
+    # Gullies down every slope, each octave finer; direction from the whole-map gradient, so tiles join.
+    slope_x, slope_y = at(F['gx']), at(F['gy'])
+    steep = smooth(0.0012, 0.014, np.hypot(slope_x, slope_y)) * (land > 0.5)
+    for size, amp, sd in ((26, 420, 41), (11, 240, 47), (4.6, 120, 53)):
+        if size > km_px * 3:
+            h = h + steep * amp * (gullies(x, y, slope_x, slope_y, size, sd) - 0.25)
     h = h + hi * (det - 0.5) * 520 + (fbm(x, y, 12, 3, seed=4) - 0.5) * 60 * (land > 0.5)
     # Coastline with a little wobble below the 2 km source resolution.
     wob = (fbm(x, y, 18, 3, seed=5) - 0.5) * 0.35
@@ -287,6 +329,9 @@ def render(F: dict, M: np.ndarray, x: np.ndarray, y: np.ndarray, km_px: float, g
     dpf = smooth(0.3, 0.7, deep + (patch - 0.5) * 0.3)
     fc = PAL['forest'] * (1 - dpf[..., None]) + PAL['deep_forest'] * dpf[..., None]
     col = col * (1 - wood[..., None]) + fc * wood[..., None]
+    # Marsh: the low ground around the lakes and along the rivers is wet.
+    marsh = at(F['marsh']) * smooth(0.42, 0.6, fbm(x, y, 14, 3, seed=12) + at(F['marsh']) * 0.15) * (1 - smooth(250, 500, h))
+    col = col * (1 - marsh[..., None] * 0.55) + PAL['marsh'] * marsh[..., None] * 0.55
     # High ground: upland tint, then rock, then snow (lower snow line in the north).
     up = smooth(700, 1500, h)[..., None]
     col = col * (1 - up * 0.6) + PAL['upland'] * up * 0.6
@@ -315,6 +360,18 @@ def render(F: dict, M: np.ndarray, x: np.ndarray, y: np.ndarray, km_px: float, g
         st2 = wrap_sample(NOISE[4], x * KM_X / (km_px * 3.1), y * KM_Y / (km_px * 3.1))
         dots = smooth(0.62, 0.78, st * 0.6 + st2 * 0.4) * wood * (0.55 + 0.45 * dpf)
         col = col * (1 - dots[..., None] * 0.55) + PAL['tree'] * dots[..., None] * 0.55
+        # Conifers: pointed crowns with a shadow to the south-east, closer in the deep forest.
+        if km_px < 0.7:
+            sp = 2.6
+            u, w = x * KM_X / sp, y * KM_Y / sp
+            iu, iw = np.floor(u), np.floor(w)
+            fu, fw = u - iu - 0.3 - 0.4 * cell_hash(iu, iw, 5), w - iw - 0.35 - 0.3 * cell_hash(iu, iw, 6)
+            here = (cell_hash(iu, iw, 7) < 0.35 + 0.6 * dpf) * wood
+            crown = here * smooth(0.03, -0.03, np.abs(fu) - np.clip((fw + 0.36) * 0.36, 0, 0.24)) * (fw < 0.3)
+            shadow = here * smooth(0.05, -0.05, np.hypot((fu - 0.16) / 1.5, fw - 0.27) - 0.13)
+            col = col * (1 - 0.28 * shadow[..., None])
+            tone = (0.78 + 0.35 * (fu < 0))[..., None]
+            col = col * (1 - 0.8 * crown[..., None]) + PAL['tree'] * tone * 0.8 * crown[..., None]
     # Water.
     depth = smooth(0, 1, (dout + (fbm(x, y, 120, 3, seed=11) - 0.5) * 60) / 420)
     deepc = PAL['deep'] * (1 - smooth(0.5, 1, depth)[..., None]) + PAL['abyss'] * smooth(0.5, 1, depth)[..., None]
@@ -324,9 +381,10 @@ def render(F: dict, M: np.ndarray, x: np.ndarray, y: np.ndarray, km_px: float, g
     out = np.clip(col, 0, 255).astype(np.uint8)
     # Rivers from the route model.
     wpx = max(1, int(round(1.4 / km_px)))
-    for rv in geo['rivers']:
-        pts = np.array([[(p[0] - ox) * sx, (p[1] - oy) * sy] for p in rv['line']], np.float32)
-        pts = chaikin(pts, 3)
+    for k, rv in enumerate(geo['rivers']):
+        pts = np.array([[(p[0] - ox) * sx, (p[1] - oy) * sy] for p in meander(rv['line'], k)], np.float32)
+        if km_px < 1.2:
+            cv2.polylines(out, [np.round(pts * 16).astype(np.int32)], False, tuple(int(c) for c in PAL['bank']), wpx + 2, cv2.LINE_AA, 4)
         cv2.polylines(out, [np.round(pts * 16).astype(np.int32)], False, tuple(int(c) for c in PAL['river']), wpx, cv2.LINE_AA, 4)
     return out
 
@@ -438,6 +496,12 @@ def main() -> None:
     F = build_fields(geo)
     F['sym'] = ring_mask(geo['mountains'][0].get('paintedSymbol', geo['mountains'][0]['ring']), W, H, 30)
     M = build_height(F)
+    soft = cv2.GaussianBlur(M, (0, 0), 3)
+    F['gy'], F['gx'] = np.gradient(soft, 2000.0)
+    wet = (F['lakes'] > 0.5).astype(np.uint8)
+    for k, rv in enumerate(geo['rivers']):
+        cv2.polylines(wet, [np.round(np.array(meander(rv['line'], k)) * [W, H]).astype(np.int32)], False, 1, 1)
+    F['marsh'] = np.clip(1 - cv2.distanceTransform(1 - wet, cv2.DIST_L2, 5) * 2 / 34, 0, 1).astype(np.float32) * (F['land'] > 0.5) * (1 - F['lakes'])
     stats(F, M)
     if a.only in ('all', 'height'):
         write_height(M, world)

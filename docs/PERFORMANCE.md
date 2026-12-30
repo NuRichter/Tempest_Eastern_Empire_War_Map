@@ -44,14 +44,19 @@ clock T ──► field worker (thread) ──► packed RGBA32F + RGBA8 (transf
   so it follows the flat map and the globe. Drawn only over the cells that ever
   change hands. Falls back to the canvas path without WebGL2.
 - **3D:** `src/map/three/warSkin.ts`, a three.js shader on the terrain using the
-  same GLSL. Fronts are the zero contour of the empire and allied fields traced
-  in the shader at constant screen width, lifted by the bloom pass. The
+  same GLSL, with a soft glow along the front. The line itself is geometry built
+  from the worker's traced lines (`frontline3d.ts`). The
   territory canvas is repainted only when a territory's role changes.
 - **A worker evaluates the field** (`field.worker.ts`): time fields, smoothing,
-  seams, held shares, and the GPU packing. Arrays travel as transferables and are
+  front lines and phase lines, held shares, and the GPU packing. Arrays travel as transferables and are
   recycled, so steady playback allocates nothing. Only one evaluation is in
   flight, so a fast clock never builds a queue. Without workers it runs on the main
   thread with the same results.
+- **Battlefield:** one draw call per unit kind and level of detail. Each block of
+  soldiers is one record, and the shader places its figures. The ground is built in
+  a worker (`ground.worker.ts`). Development build, 1600-wide window, high quality,
+  RTX 5070 Ti: 700,000 soldiers 142 fps from above and 66 fps in the ranks,
+  150,000 soldiers 236 fps from above.
 - **Nothing hidden is drawn.** While the 3D view covers the map, the 2D layer, the
   2D director and the 2D overlay stand still (`src/state/view3d.ts`).
 - **Panels that show held shares** re-render at most 5 times a second and only

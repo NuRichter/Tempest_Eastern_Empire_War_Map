@@ -843,5 +843,18 @@
  "{strength} at departure": "روانگی کے وقت {strength}",
  "{v} km a day": "{v} km روزانہ",
  "← Previous event": "→ پچھلا واقعہ",
- "↑↓ to move · Enter to open · results move the timeline and the camera to the record": "↑↓ سے حرکت · کھولنے کے لیے Enter · نتیجہ ٹائم لائن اور کیمرے کو ریکارڈ تک لے جاتا ہے"
+ "↑↓ to move · Enter to open · results move the timeline and the camera to the record": "↑↓ سے حرکت · کھولنے کے لیے Enter · نتیجہ ٹائم لائن اور کیمرے کو ریکارڈ تک لے جاتا ہے",
+ "Enter the battlefield": "میدانِ جنگ میں داخل ہوں",
+ "Back to the atlas": "اٹلس پر واپس جائیں",
+ "Overview": "مجموعی منظر",
+ "Front rank": "اگلی صف",
+ "1 figure = 1 soldier": "1 مجسمہ = 1 سپاہی",
+ "1 figure = {n} soldiers": "1 مجسمہ = {n} سپاہی",
+ "Numbers from the record. The arrangement on the ground is reconstructed.": "تعداد ریکارڈ سے ہے۔ زمین پر ترتیب ازسرِنو تشکیل دی گئی ہے۔",
+ "Open country": "کھلا علاقہ",
+ "Front on the attack": "حملہ آور محاذ",
+ "Front dug in": "مورچہ بند محاذ",
+ "Front giving ground": "پسپا ہوتا محاذ",
+ "Phase line": "مرحلہ وار لکیر",
+ "Where the front stood half a day or more earlier, with its date.": "آدھا دن یا اس سے پہلے محاذ کہاں تھا، تاریخ کے ساتھ۔"
 }

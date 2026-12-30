@@ -107,6 +107,12 @@
   "1 day before first contact": [
    "src/components/timeline/Timeline.tsx"
   ],
+  "1 figure = {n} soldiers": [
+   "src/components/overlays/BattlefieldPanel.tsx"
+  ],
+  "1 figure = 1 soldier": [
+   "src/components/overlays/BattlefieldPanel.tsx"
+  ],
   "1 filter active": [
    "src/components/rail/FiltersPanel.tsx"
   ],
@@ -294,6 +300,9 @@
   ],
   "Back one day (Shift+←)": [
    "src/components/timeline/Timeline.tsx"
+  ],
+  "Back to the atlas": [
+   "src/components/overlays/BattlefieldPanel.tsx"
   ],
   "Back to the campaign summary": [
    "src/components/shell/RightPanel.tsx"
@@ -727,6 +736,9 @@
   "Enter cinematic mode": [
    "src/components/overlays/CommandPalette.tsx"
   ],
+  "Enter the battlefield": [
+   "src/components/overlays/BattlefieldPanel.tsx"
+  ],
   "Establishing": [
    "src/map/cinematic/director.ts"
   ],
@@ -907,6 +919,18 @@
   ],
   "Front change": [
    "src/components/rail/LayersPanel.tsx"
+  ],
+  "Front dug in": [
+   "src/components/overlays/Legend.tsx"
+  ],
+  "Front giving ground": [
+   "src/components/overlays/Legend.tsx"
+  ],
+  "Front on the attack": [
+   "src/components/overlays/Legend.tsx"
+  ],
+  "Front rank": [
+   "src/components/overlays/BattlefieldPanel.tsx"
   ],
   "Frontline": [
    "src/components/dossier/records.tsx"
@@ -1549,6 +1573,9 @@
   "numbers": [
    "src/components/dossier/records.tsx"
   ],
+  "Numbers from the record. The arrangement on the ground is reconstructed.": [
+   "src/components/overlays/BattlefieldPanel.tsx"
+  ],
   "Objective": [
    "src/map/overlay/layers/terrain.ts"
   ],
@@ -1575,6 +1602,9 @@
   ],
   "Open {name}": [
    "src/components/dossier/records.tsx"
+  ],
+  "Open country": [
+   "src/components/overlays/BattlefieldPanel.tsx"
   ],
   "Open filters": [
    "src/components/overlays/CommandPalette.tsx"
@@ -1639,6 +1669,9 @@
   "overall": [
    "src/components/dossier/records.tsx"
   ],
+  "Overview": [
+   "src/components/overlays/BattlefieldPanel.tsx"
+  ],
   "Overview map: click to move the view there": [
    "src/map/Minimap.tsx"
   ],
@@ -1677,6 +1710,9 @@
   ],
   "Permanently dead": [
    "src/components/overlays/CinematicOverlay.tsx"
+  ],
+  "Phase line": [
+   "src/components/overlays/Legend.tsx"
   ],
   "Phone": [
    "src/components/shell/AboutPanel.tsx"
@@ -2577,6 +2613,9 @@
   ],
   "Where a formation has been.": [
    "src/state/preferences.ts"
+  ],
+  "Where the front stood half a day or more earlier, with its date.": [
+   "src/components/overlays/Legend.tsx"
   ],
   "Who": [
    "src/components/dossier/records.tsx"

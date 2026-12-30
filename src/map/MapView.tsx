@@ -600,11 +600,6 @@ export function MapView() {
       } else if (map.getLayer('occupation')) map.setLayoutProperty('occupation', 'visibility', 'none');
       return;
     }
-    if (gpu && gpuMaskFor.current !== data) {
-      const mask = landMask(data);
-      gpu.setMask(mask.data, mask.w, mask.h);
-      gpuMaskFor.current = data;
-    }
     let raf = 0;
     let cancelled = false;
     let worker: FieldWorker | null = null;
@@ -635,6 +630,11 @@ export function MapView() {
         else if (map.getLayer('occupation')) map.setLayoutProperty('occupation', 'visibility', 'none');
         return;
       }
+      const mask = landMask(data, front);
+      if (gpu && gpuMaskFor.current !== data) {
+        gpu.setMask(mask.data, mask.w, mask.h);
+        gpuMaskFor.current = data;
+      }
       if (gpu) {
         // GPU path: per frame only the coarse time fields are evaluated and uploaded
         // (352 x 272); the shader paints every screen pixel. Full frame rate, no window.
@@ -644,7 +644,7 @@ export function MapView() {
           if (cancelled) return;
           gpu.setField(front, field.fields, field.packed);
           setField(field);
-        });
+        }, mask);
         const gpuTick = () => {
           raf = requestAnimationFrame(gpuTick);
           const clock = useSimulation.getState().clock;

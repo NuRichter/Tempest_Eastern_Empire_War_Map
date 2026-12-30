@@ -302,7 +302,7 @@ export function CinematicOverlay() {
 
       {/* Chapter card. */}
       {chapter && !intro && !moment ? (
-        <div key={chapter.key} className="cine-chapter absolute inset-0 grid place-items-center">
+        <div key={`chapter-${chapter.key}`} className="cine-chapter absolute inset-0 grid place-items-center">
           <div className="text-center">
             <p className="text-xs font-semibold uppercase tracking-[0.5em] text-[#d4ab57]">{t('Chapter {n}', { n: ROMAN[chapter.n - 1] ?? chapter.n })}</p>
             <p className="mt-3 font-display text-[clamp(28px,5.5vh,58px)] leading-tight text-white [text-shadow:0_4px_24px_rgba(0,0,0,0.9)]">{t(phaseLabel(chapter.name))}</p>
@@ -314,13 +314,13 @@ export function CinematicOverlay() {
       ) : null}
 
       {/* Battle splash: who meets whom. */}
-      {moment && !intro ? <BigMoment key={moment.key} e={moment.e} /> : null}
+      {moment && !intro ? <BigMoment key={`moment-${moment.key}`} e={moment.e} /> : null}
 
-      {splash && !intro && !moment ? <BattleSplash key={splash.key} battle={splash.battle} /> : null}
+      {splash && !intro && !moment ? <BattleSplash key={`splash-${splash.key}`} battle={splash.battle} /> : null}
 
       {/* Cold open: hook lines from the record, one at a time. */}
       {coldLine ? (
-        <div key={cold} className="cine-cold absolute inset-0 grid place-items-center bg-black/80">
+        <div key={`cold-${cold}`} className="cine-cold absolute inset-0 grid place-items-center bg-black/80">
           <p className="max-w-3xl px-8 text-center font-display text-[clamp(26px,5.4vh,60px)] leading-tight text-white [text-shadow:0_6px_30px_rgba(0,0,0,0.9)]">{coldLine}</p>
         </div>
       ) : null}

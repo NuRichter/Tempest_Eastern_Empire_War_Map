@@ -13,7 +13,8 @@ This file is the contract. Code that disagrees with it is a bug in one of the tw
 3. **Unknown stays unknown.** An absent number reads `unknown` / `?` in a distinct tone. It is never rendered as `0`.
 4. **One thing moves at a time.** While time plays, the camera stays still; change is carried by fronts, numbers and markers (all four reference documentaries do this). The camera moves on request, or in cinematic mode when the action changes theatre.
 5. **Density is earned.** Zoomed out shows nations and front strengths; zooming in reveals places, formations, commanders. Labels give way to each other rather than overlap.
-6. **No decoration.** No gradients on chrome, no glow, no glass stacks, no giant hero type, no decorative charts, no emoji UI.
+6. **No decoration on the interface.** No gradients on chrome, no glow, no glass stacks, no giant hero type, no decorative charts, no emoji UI. The 3D stage and the film are pictures, not chrome: light, haze, bloom and film grade belong there.
+7. **Line work carries the front.** The front is drawn like a staff map: a two-ink main line, teeth towards the enemy where it attacks (filled) or gives ground (open), a comb where it is dug in, trenches behind it when zoomed in, and dated dashed lines where it stood before. Every mark comes from the held-ground field, except the trenches behind the line, which are drawn as a convention.
 
 ## 2. Colour
 

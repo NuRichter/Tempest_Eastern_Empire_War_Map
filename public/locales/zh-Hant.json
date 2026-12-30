@@ -843,5 +843,18 @@
  "{strength} at departure": "出發時 {strength}",
  "{v} km a day": "每天 {v} km",
  "← Previous event": "← 上一個事件",
- "↑↓ to move · Enter to open · results move the timeline and the camera to the record": "↑↓ 移動 · Enter 開啟 · 選取結果後時間軸與鏡頭會移至該紀錄"
+ "↑↓ to move · Enter to open · results move the timeline and the camera to the record": "↑↓ 移動 · Enter 開啟 · 選取結果後時間軸與鏡頭會移至該紀錄",
+ "Enter the battlefield": "進入戰場",
+ "Back to the atlas": "返回地圖集",
+ "Overview": "全景",
+ "Front rank": "前排",
+ "1 figure = 1 soldier": "1個模型 = 1名士兵",
+ "1 figure = {n} soldiers": "1個模型 = {n}名士兵",
+ "Numbers from the record. The arrangement on the ground is reconstructed.": "兵力來自紀錄，地面布陣為重構。",
+ "Open country": "開闊地",
+ "Front on the attack": "進攻中的戰線",
+ "Front dug in": "掘壕固守的戰線",
+ "Front giving ground": "後退中的戰線",
+ "Phase line": "階段線",
+ "Where the front stood half a day or more earlier, with its date.": "半天或更早之前的戰線位置及日期。"
 }

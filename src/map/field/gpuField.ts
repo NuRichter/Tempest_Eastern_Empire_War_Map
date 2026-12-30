@@ -18,6 +18,7 @@ import type { CustomLayerInterface, CustomRenderMethodInput, Map as MapLibreMap 
 
 import type { Front, FrontFields } from './front';
 import { packField } from './pack';
+import { WARP_GLSL } from './warp';
 
 /** Simulation (0..1) to Web Mercator (0..1): linear, see src/lib/coords.ts. */
 const LNG_SPAN = 260;
@@ -27,9 +28,9 @@ const MERC = { x0: (180 - LNG_SPAN / 2) / 360, xs: LNG_SPAN / 360, y0: 0.5 - MER
 
 /** The painting rule, shared with the 3D view (three.js ShaderMaterial). */
 export const FIELD_GLSL = /* glsl */ `
-uniform highp sampler2D u_fields;  // RGBA32F: E, A, P, Q per cell (smoothed)
+${WARP_GLSL}uniform highp sampler2D u_fields;  // RGBA32F: E, A, P, Q per cell (smoothed)
 uniform highp sampler2D u_pale;    // RGBA8: R = loser of the nearest flip, G = its winner (0 owner, 1 empire, 2 allied)
-uniform highp sampler2D u_mask;    // R8: land of the traced territories
+uniform highp sampler2D u_mask;    // R8: 1 land where ground changes hands in this war, 0.5 other land, 0 sea
 uniform vec2 u_grid;
 uniform vec2 u_maskSize;
 uniform vec3 u_empire;
@@ -39,7 +40,7 @@ uniform float u_gradient;          // 1 = gradient belt, 0 = pale belt
 
 // The time fields at s, bilinear (as the CPU contour): x = E, y = A, z = P, w = Q.
 vec4 sampleFields(vec2 s) {
-  vec2 g = clamp(s * u_grid - 0.5, vec2(0.0), u_grid - 1.0001);
+  vec2 g = clamp(s * u_grid + frontWarp(s * u_grid) - 0.5, vec2(0.0), u_grid - 1.0011);
   ivec2 i0 = ivec2(floor(g));
   vec2 t = g - vec2(i0);
   return mix(
@@ -48,16 +49,23 @@ vec4 sampleFields(vec2 s) {
     t.y);
 }
 
+// Contested land, read bilinearly so its edge is a line and not a staircase of 2 km pixels.
 float landAt(vec2 s) {
   if (s.x < 0.0 || s.y < 0.0 || s.x >= 1.0 || s.y >= 1.0) return 0.0;
-  return step(0.5, texelFetch(u_mask, ivec2(floor(s * u_maskSize)), 0).r);
+  vec2 g = clamp(s * u_maskSize - 0.5, vec2(0.0), u_maskSize - 1.001);
+  ivec2 i = ivec2(floor(g));
+  vec2 t = g - vec2(i);
+  float m = mix(
+    mix(texelFetch(u_mask, i, 0).r, texelFetch(u_mask, i + ivec2(1, 0), 0).r, t.x),
+    mix(texelFetch(u_mask, i + ivec2(0, 1), 0).r, texelFetch(u_mask, i + ivec2(1, 1), 0).r, t.x), t.y);
+  return step(0.72, m);
 }
 
 // Premultiplied colour of the held ground at simulation point s.
 vec4 heldGround(vec2 s) {
   if (s.x < 0.0 || s.y < 0.0 || s.x >= 1.0 || s.y >= 1.0) return vec4(0.0);
-  if (texelFetch(u_mask, ivec2(floor(s * u_maskSize)), 0).r < 0.5) return vec4(0.0);
-  vec2 g = clamp(s * u_grid - 0.5, vec2(0.0), u_grid - 1.0001);
+  if (landAt(s) < 0.5) return vec4(0.0);
+  vec2 g = clamp(s * u_grid + frontWarp(s * u_grid) - 0.5, vec2(0.0), u_grid - 1.0011);
   ivec2 i0 = ivec2(floor(g));
   vec2 t = g - vec2(i0);
   vec4 f = mix(

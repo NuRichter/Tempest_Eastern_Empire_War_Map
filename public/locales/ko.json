@@ -843,5 +843,18 @@
  "{strength} at departure": "출발 시 {strength}",
  "{v} km a day": "하루 {v} km",
  "← Previous event": "← 이전 이벤트",
- "↑↓ to move · Enter to open · results move the timeline and the camera to the record": "↑↓ 이동 · Enter 열기 · 결과를 선택하면 타임라인과 카메라가 해당 기록으로 이동합니다"
+ "↑↓ to move · Enter to open · results move the timeline and the camera to the record": "↑↓ 이동 · Enter 열기 · 결과를 선택하면 타임라인과 카메라가 해당 기록으로 이동합니다",
+ "Enter the battlefield": "전장으로 들어가기",
+ "Back to the atlas": "아틀라스로 돌아가기",
+ "Overview": "전경",
+ "Front rank": "최전열",
+ "1 figure = 1 soldier": "모형 1개 = 병사 1명",
+ "1 figure = {n} soldiers": "모형 1개 = 병사 {n}명",
+ "Numbers from the record. The arrangement on the ground is reconstructed.": "병력 수는 기록에 근거함. 지상 배치는 재구성.",
+ "Open country": "개활지",
+ "Front on the attack": "공격 중인 전선",
+ "Front dug in": "참호로 굳힌 전선",
+ "Front giving ground": "물러나는 전선",
+ "Phase line": "단계선",
+ "Where the front stood half a day or more earlier, with its date.": "반나절 이상 전의 전선 위치와 날짜."
 }

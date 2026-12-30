@@ -843,5 +843,18 @@
  "{strength} at departure": "{strength} semasa bertolak",
  "{v} km a day": "{v} km sehari",
  "← Previous event": "← Peristiwa sebelumnya",
- "↑↓ to move · Enter to open · results move the timeline and the camera to the record": "↑↓ untuk bergerak · Enter untuk buka · hasil carian menggerakkan garis masa dan kamera ke rekod itu"
+ "↑↓ to move · Enter to open · results move the timeline and the camera to the record": "↑↓ untuk bergerak · Enter untuk buka · hasil carian menggerakkan garis masa dan kamera ke rekod itu",
+ "Enter the battlefield": "Masuk ke medan tempur",
+ "Back to the atlas": "Kembali ke atlas",
+ "Overview": "Gambaran keseluruhan",
+ "Front rank": "Barisan hadapan",
+ "1 figure = 1 soldier": "1 figura = 1 askar",
+ "1 figure = {n} soldiers": "1 figura = {n} askar",
+ "Numbers from the record. The arrangement on the ground is reconstructed.": "Bilangan daripada rekod. Susunan di lapangan ialah binaan semula.",
+ "Open country": "Kawasan terbuka",
+ "Front on the attack": "Barisan sedang menyerang",
+ "Front dug in": "Barisan berkubu",
+ "Front giving ground": "Barisan sedang berundur",
+ "Phase line": "Garis fasa",
+ "Where the front stood half a day or more earlier, with its date.": "Kedudukan barisan setengah hari atau lebih sebelumnya, berserta tarikhnya."
 }

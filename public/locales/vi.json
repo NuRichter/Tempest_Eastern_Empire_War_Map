@@ -843,5 +843,18 @@
  "{strength} at departure": "{strength} khi xuất phát",
  "{v} km a day": "{v} km mỗi ngày",
  "← Previous event": "← Sự kiện trước",
- "↑↓ to move · Enter to open · results move the timeline and the camera to the record": "↑↓ để di chuyển · Enter để mở · kết quả sẽ đưa dòng thời gian và camera tới mục đó"
+ "↑↓ to move · Enter to open · results move the timeline and the camera to the record": "↑↓ để di chuyển · Enter để mở · kết quả sẽ đưa dòng thời gian và camera tới mục đó",
+ "Enter the battlefield": "Vào chiến trường",
+ "Back to the atlas": "Quay lại bản đồ",
+ "Overview": "Toàn cảnh",
+ "Front rank": "Hàng đầu",
+ "1 figure = 1 soldier": "1 hình = 1 binh sĩ",
+ "1 figure = {n} soldiers": "1 hình = {n} binh sĩ",
+ "Numbers from the record. The arrangement on the ground is reconstructed.": "Quân số theo ghi chép. Cách bố trí trên thực địa là phục dựng.",
+ "Open country": "Vùng đất trống",
+ "Front on the attack": "Mặt trận đang tấn công",
+ "Front dug in": "Mặt trận cố thủ trong chiến hào",
+ "Front giving ground": "Mặt trận đang lùi",
+ "Phase line": "Tuyến giai đoạn",
+ "Where the front stood half a day or more earlier, with its date.": "Vị trí mặt trận nửa ngày trước hoặc sớm hơn, kèm ngày."
 }

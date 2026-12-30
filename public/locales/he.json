@@ -843,5 +843,18 @@
  "{strength} at departure": "{strength} ביציאה",
  "{v} km a day": "{v} km ביום",
  "← Previous event": "← האירוע הקודם",
- "↑↓ to move · Enter to open · results move the timeline and the camera to the record": "↑↓ לניווט · Enter לפתיחה · התוצאות מעבירות את ציר הזמן ואת המצלמה לרשומה"
+ "↑↓ to move · Enter to open · results move the timeline and the camera to the record": "↑↓ לניווט · Enter לפתיחה · התוצאות מעבירות את ציר הזמן ואת המצלמה לרשומה",
+ "Enter the battlefield": "כניסה לשדה הקרב",
+ "Back to the atlas": "חזרה לאטלס",
+ "Overview": "מבט כללי",
+ "Front rank": "השורה הקדמית",
+ "1 figure = 1 soldier": "דמות אחת = חייל אחד",
+ "1 figure = {n} soldiers": "דמות אחת = {n} חיילים",
+ "Numbers from the record. The arrangement on the ground is reconstructed.": "המספרים מן התיעוד. הסידור בשטח הוא שחזור.",
+ "Open country": "שטח פתוח",
+ "Front on the attack": "חזית תוקפת",
+ "Front dug in": "חזית מחופרת",
+ "Front giving ground": "חזית נסוגה",
+ "Phase line": "קו שלב",
+ "Where the front stood half a day or more earlier, with its date.": "היכן עברה החזית חצי יום או יותר קודם לכן, עם התאריך."
 }

@@ -843,5 +843,18 @@
  "{strength} at departure": "{strength} při odchodu",
  "{v} km a day": "{v} km za den",
  "← Previous event": "← Předchozí událost",
- "↑↓ to move · Enter to open · results move the timeline and the camera to the record": "↑↓ pohyb · Enter otevře · výsledky přesunou časovou osu i kameru k záznamu"
+ "↑↓ to move · Enter to open · results move the timeline and the camera to the record": "↑↓ pohyb · Enter otevře · výsledky přesunou časovou osu i kameru k záznamu",
+ "Enter the battlefield": "Vstoupit na bojiště",
+ "Back to the atlas": "Zpět do atlasu",
+ "Overview": "Přehled",
+ "Front rank": "První řada",
+ "1 figure = 1 soldier": "1 figura = 1 voják",
+ "1 figure = {n} soldiers": "1 figura = {n} vojáků",
+ "Numbers from the record. The arrangement on the ground is reconstructed.": "Počty pocházejí ze záznamů. Rozestavení v terénu je rekonstrukce.",
+ "Open country": "Otevřená krajina",
+ "Front on the attack": "Útočící fronta",
+ "Front dug in": "Zakopaná fronta",
+ "Front giving ground": "Ustupující fronta",
+ "Phase line": "Fázová linie",
+ "Where the front stood half a day or more earlier, with its date.": "Kde fronta stála o půl dne dříve nebo déle, s datem."
 }

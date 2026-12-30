@@ -161,7 +161,8 @@ Tekan `V` (atau pilih **3D** di sebelah Datar dan Bola dunia) dan seluruh atlas 
 |:---:|---|
 | 🏔️ | **Relief** berkulit Terrain Map (atau Myth Map yang di-*super-resolve* kalau gaya itu dipilih). Pegunungan Kanaat ringkas, inti sekitar 44 × 40 km, puncak sekitar 2.600 m, dengan Gerbang Utama di kakinya. Reliefnya rekonstruksi bergaya, novel tidak memberi ketinggian. |
 | 🌊 | **Laut beranimasi** dengan ombak, pantulan langit, dan kilau matahari |
-| 🟥 | **Wilayah dan front** dari data yang sama dengan peta 2D, dilukis di atas medan, garis depannya menyala |
+| 🟥 | **Wilayah dan front** dari data yang sama dengan peta 2D, dilukis di atas medan. Garis depannya berdiri sebagai tirai cahaya dengan gigi serangan, garis fase bertanggal, dan panah dorongan |
+| ⚔️ | **Medan tempur.** Zoom terus ke sebuah pasukan (atau tekan **Enter the battlefield**) dan kamera menembus awan sampai ke tanah. Prajurit berdiri sesuai jumlah di catatan, sampai 700.000 figur, 1 figur = 1 prajurit di kualitas tinggi. Sekitar 50 karakter kunci punya model 3D sendiri. Susunan di lapangan, parit, dan kamp adalah rekonstruksi, novel tidak memberi posisi per meter |
 | ♟️ | **Pasukan sebagai token 3D**, kembaran ikon 2D: alas berbentuk faksi (kotak Kekaisaran, bulat Tempest, belah ketupat Dwargon, segitiga lainnya), simbol jenis unit timbul di atasnya (✕ infanteri, oval lapis baja, baling-baling udara yang berputar, bintang elite), angka kekuatan melayang di atas. Pasukan udara melayang bertali, yang bergerak menunjukkan arah, yang hancur rebah kelabu |
 | 🎴 | **Karakter 2.5D.** Tokoh yang benar-benar hadir di event yang sedang berlangsung berdiri sebagai standee photocard di atas dudukan berwarna faksi, selalu menghadap kamera, lengkap dengan bayangan. Yang memberi perintah dari jauh tidak ikut berdiri di sana. |
 | 🚩 | **Titik strategis** sebagai model kecil: bendera titik henti, menara gerbang, chevron perbatasan, target sasaran, tenda kamp |
@@ -172,7 +173,7 @@ Tekan `V` (atau pilih **3D** di sebelah Datar dan Bola dunia) dan seluruh atlas 
 | 🎥 | **Kamera sutradara** yang sama, diterjemahkan ke orbit 3D |
 | 👆 | **Klik** token, titik strategis, atau standee untuk membuka dossier-nya |
 
-**Peta lebih HD saat di-zoom.** Terrain Map adalah 2.337 tile sampai zoom 6, dengan tajuk pohon yang muncul satu per satu saat didekati. Base Map berubah jadi vektor (garis pantai dan perbatasan tetap tajam di zoom berapa pun), dan Myth Map dilukis ulang dengan super-resolusi ×4 (FSRCNN) lalu dipotong jadi 609 tile.
+**Peta lebih HD saat di-zoom.** Terrain Map adalah 2.337 tile sampai zoom 6, dengan alur erosi di lereng, sungai berkelok, rawa, dan konifer yang muncul satu per satu saat didekati. Base Map berubah jadi vektor (garis pantai dan perbatasan tetap tajam di zoom berapa pun), dan Myth Map dilukis ulang dengan super-resolusi ×4 (FSRCNN) lalu dipotong jadi 609 tile.
 
 <br>
 
@@ -478,7 +479,7 @@ npm run qa:playback   # front bergerak saat diputar, beku saat dijeda, sama sete
 npm run qa:perf       # waktu siap, transfer, heap, dan seek di 6 perangkat
 ```
 
-Hasil terakhir: `verify` lulus (25/25 tes engine, 27/27 tes skenario, 30 bahasa 100 %), `qa` 50/50 termasuk tur, mode 3D, gaya peta, skala, dan penggaris, `qa:visual` 10/10, `qa:playback` 3/3. Muatan pertama sekitar 1,2 MB (2,5 sampai 2,7 MB setelah diputar, termasuk musik) dalam 72 sampai 139 request, siap dalam sekitar 1,5 sampai 2,2 detik. Gaya peta yang tidak terlihat tidak diunduh, dan tekstur 3D berformat WebP. `validate-data` dan `i18n:check` juga menolak em dash dan titik koma di semua teks yang tampil di situs. Detail di [`docs/QA.md`](./docs/QA.md).
+Hasil terakhir: `verify` lulus (28/28 tes engine, 27/27 tes skenario, 30 bahasa 100 %), `qa` 50/50 termasuk tur, mode 3D, gaya peta, skala, dan penggaris, `qa:visual` 10/10, `qa:playback` 3/3. Muatan pertama sekitar 1,2 MB (2,5 sampai 2,7 MB setelah diputar, termasuk musik) dalam 72 sampai 139 request, siap dalam sekitar 1,5 sampai 2,2 detik. Gaya peta yang tidak terlihat tidak diunduh, dan tekstur 3D berformat WebP. `validate-data` dan `i18n:check` juga menolak em dash dan titik koma di semua teks yang tampil di situs. Detail di [`docs/QA.md`](./docs/QA.md).
 
 </details>
 
@@ -546,7 +547,7 @@ Kalau peta ini bikin kamu ingin baca atau nonton lagi, ini rumah resminya:
 **Perangkat lunak**
 
 - MapLibre contributors. (2026). *MapLibre GL JS* (Version 5.24.0) [Computer software]. MapLibre. https://maplibre.org/maplibre-gl-js/docs/
-- Vercel. (2026). *Next.js* (Version 16.4.0) [Computer software]. https://nextjs.org/docs
+- Vercel. (2026). *Next.js* (Version 16.5.3) [Computer software]. https://nextjs.org/docs
 - Meta Platforms. (2026). *React* (Version 19.3.0) [Computer software]. https://react.dev/
 - Poimandres. (2026). *Zustand* (Version 5.0.15) [Computer software]. https://zustand.docs.pmnd.rs/
 - Tailwind Labs. (2026). *Tailwind CSS* (Version 4.3.3) [Computer software]. https://tailwindcss.com/docs

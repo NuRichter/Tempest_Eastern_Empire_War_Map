@@ -7,6 +7,7 @@
  */
 import { computeFieldInto, createFields, type FieldResult } from './compute';
 import type { Front, FrontFields } from './front';
+import { frontlineGrid, type Frontline } from './frontline';
 
 export class FieldWorker {
   private worker: Worker | null = null;
@@ -19,12 +20,12 @@ export class FieldWorker {
   /** True once the worker has answered: the field is evaluated off the main thread. */
   workerAnswered = false;
 
-  constructor(private front: Front, private onResult: (r: FieldResult) => void) {
+  constructor(private front: Front, private onResult: (r: FieldResult) => void, private mask: { data: Uint8Array; w: number; h: number } | null = null) {
     try {
       this.worker = new Worker(new URL('./field.worker.ts', import.meta.url), { type: 'module', name: 'held-ground' });
       this.worker.onmessage = (e: MessageEvent) => this.receive(e.data);
       this.worker.onerror = () => this.useFallback();
-      this.worker.postMessage({ type: 'init', front });
+      this.worker.postMessage({ type: 'init', front, mask });
     } catch {
       this.useFallback();
     }
@@ -34,6 +35,7 @@ export class FieldWorker {
     this.worker?.terminate();
     this.worker = null;
     this.busy = false;
+    frontlineGrid(this.front, this.mask);
     this.fallback = { fields: createFields(this.front), tmp: new Float32Array(this.front.w * this.front.h) };
   }
 
@@ -58,14 +60,14 @@ export class FieldWorker {
     this.worker.postMessage({ type: 'eval', T, recycle: f, recyclePacked: p }, transfer);
   }
 
-  private receive(m: { type: 'result'; T: number; fields: FrontFields; seams: Float32Array; occupiedShare: Record<string, number>; packed: { fields: Float32Array; pale: Uint8Array } }) {
+  private receive(m: { type: 'result'; T: number; fields: FrontFields; frontline: Frontline; seams: Float32Array; occupiedShare: Record<string, number>; packed: { fields: Float32Array; pale: Uint8Array } }) {
     this.busy = false;
     this.workerAnswered = true;
     // Two results stay alive (the shown one, and the one a GPU upload may still be reading);
     // the one before them goes back to the worker.
     if (this.previous) this.recycle = this.previous;
     this.previous = this.latest;
-    this.latest = { front: this.front, fields: m.fields, T: m.T, seams: m.seams, occupiedShare: m.occupiedShare, packed: m.packed };
+    this.latest = { front: this.front, fields: m.fields, T: m.T, frontline: m.frontline, seams: m.seams, occupiedShare: m.occupiedShare, packed: m.packed };
     this.onResult(this.latest);
     if (this.waiting !== null) {
       const T = this.waiting;

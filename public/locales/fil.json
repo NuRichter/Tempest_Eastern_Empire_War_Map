@@ -843,5 +843,18 @@
  "{strength} at departure": "{strength} sa pag-alis",
  "{v} km a day": "{v} km kada araw",
  "← Previous event": "← Nakaraang pangyayari",
- "↑↓ to move · Enter to open · results move the timeline and the camera to the record": "↑↓ para gumalaw · Enter para buksan · inililipat ng resulta ang timeline at camera sa record"
+ "↑↓ to move · Enter to open · results move the timeline and the camera to the record": "↑↓ para gumalaw · Enter para buksan · inililipat ng resulta ang timeline at camera sa record",
+ "Enter the battlefield": "Pumasok sa larangan ng digmaan",
+ "Back to the atlas": "Bumalik sa atlas",
+ "Overview": "Kabuuang tanaw",
+ "Front rank": "Unang hanay",
+ "1 figure = 1 soldier": "1 pigura = 1 sundalo",
+ "1 figure = {n} soldiers": "1 pigura = {n} sundalo",
+ "Numbers from the record. The arrangement on the ground is reconstructed.": "Mula sa tala ang mga bilang. Muling binuo ang ayos sa lupa.",
+ "Open country": "Bukas na lupain",
+ "Front on the attack": "Harapang sumasalakay",
+ "Front dug in": "Harapang nakahukay",
+ "Front giving ground": "Harapang umuurong",
+ "Phase line": "Linya ng yugto",
+ "Where the front stood half a day or more earlier, with its date.": "Kung nasaan ang harapan kalahating araw o higit pa ang nakalipas, kasama ang petsa."
 }

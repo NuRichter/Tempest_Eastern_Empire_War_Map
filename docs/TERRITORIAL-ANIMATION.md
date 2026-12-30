@@ -46,7 +46,7 @@ Because these are times, **interpolating between cells and thresholding at zero 
 
 - **Fill**: Empire red / allied green at the theme's held alpha.
 - **Transition belt** (where `P > 0` and `Q > 0`, so it travels with the front). The **gradient** mode is the default: across the belt the colour runs from the loser's pale tone, where the loser has just receded, to the winner's colour, where the winner is about to arrive. The position in the belt is `Q / (P + Q)`, and `paleTo` in `front.ts` names the winner. The **pale band** mode draws the loser's colour lightened, flat. The modes are chosen in Layers → Front change. Measured widths in the references: 4–12 px (refs 3 and 4) up to 17–76 px (ref-01). See `research/REFERENCE_MATCH_REQUIREMENTS.md` R2.
-- **Seam**: the zero contour (marching squares, exactly the interpolated boundary), drawn white with a dark casing in the overlay.
+- **Front line**: the zero contour, bent by a fixed noise finer than the grid (`warp.ts`, the same in the fill and the line) and traced in the worker (`frontline.ts`). Drawn in two inks, with filled teeth where it attacks, open teeth where it gives ground, a comb where it is dug in, trenches when zoomed in, and dated phase lines from half a day or more before.
 - **Canvas**: 1280 × 960 pixels spread over the visible window of the map (plus a margin), so the edge stays crisp at any zoom; on the globe the whole map is painted. Coastlines come from a land mask at the Base Map's own resolution.
 - **Army sizes**: one number per side per front, on its own side of the seam, rotated along it, at a fixed size, counting linearly to each new recorded value over one simulated hour.
 

@@ -1,7 +1,7 @@
 'use client';
 
 import dynamic from 'next/dynamic';
-import { useEffect, useRef, useSyncExternalStore } from 'react';
+import { useEffect, useSyncExternalStore } from 'react';
 
 import { loadDataset } from '@/data/loader';
 import { syncLocale, useT } from '@/i18n';
@@ -16,6 +16,7 @@ import { CommandPalette } from '@/components/overlays/CommandPalette';
 import { Legend } from '@/components/overlays/Legend';
 import { HelpDialog } from '@/components/overlays/HelpDialog';
 import { CinematicOverlay } from '@/components/overlays/CinematicOverlay';
+import { BattlefieldPanel } from '@/components/overlays/BattlefieldPanel';
 import { FilterChip } from '@/components/overlays/FilterChip';
 import { Tour } from '@/components/overlays/Tour';
 import { MusicDirector } from '@/audio/MusicDirector';
@@ -50,7 +51,6 @@ export function AppShell() {
   const t = useT();
   // True after hydration, false on the server render: no state set in an effect.
   const hydrated = useSyncExternalStore(noopSubscribe, () => true, () => false);
-  const started = useRef(false);
 
   /* -- language and appearance -------------------------------------- */
 
@@ -72,8 +72,7 @@ export function AppShell() {
   /* -- load ---------------------------------------------------------- */
 
   useEffect(() => {
-    if (started.current) return;
-    started.current = true;
+    // Strict Mode mounts twice in development: the aborted first load is simply replaced by the second.
     const controller = new AbortController();
     loadDataset(controller.signal)
       .then((data) => init(data))
@@ -325,7 +324,12 @@ export function AppShell() {
       {cinematic ? null : <TopBar />}
       <div className="relative min-h-0 flex-1">
         <MapView />
-        {(cinematic ? cinema3d : view3d) ? <Atlas3D auto={cinematic} /> : null}
+        {(cinematic ? cinema3d : view3d) ? (
+          <>
+            <Atlas3D auto={cinematic} />
+            <BattlefieldPanel cinematic={cinematic} />
+          </>
+        ) : null}
         {cinematic ? null : (
           <>
             <LeftRail />

@@ -843,5 +843,18 @@
  "{strength} at departure": "रवानगी के समय {strength}",
  "{v} km a day": "{v} km प्रतिदिन",
  "← Previous event": "← पिछली घटना",
- "↑↓ to move · Enter to open · results move the timeline and the camera to the record": "↑↓ से चुनें · Enter से खोलें · परिणाम टाइमलाइन और कैमरे को उस रिकॉर्ड पर ले जाते हैं"
+ "↑↓ to move · Enter to open · results move the timeline and the camera to the record": "↑↓ से चुनें · Enter से खोलें · परिणाम टाइमलाइन और कैमरे को उस रिकॉर्ड पर ले जाते हैं",
+ "Enter the battlefield": "युद्धभूमि में प्रवेश करें",
+ "Back to the atlas": "एटलस पर लौटें",
+ "Overview": "समग्र दृश्य",
+ "Front rank": "अग्रिम पंक्ति",
+ "1 figure = 1 soldier": "1 आकृति = 1 सैनिक",
+ "1 figure = {n} soldiers": "1 आकृति = {n} सैनिक",
+ "Numbers from the record. The arrangement on the ground is reconstructed.": "संख्याएँ अभिलेख से हैं। मैदान पर विन्यास पुनर्निर्मित है।",
+ "Open country": "खुला इलाका",
+ "Front on the attack": "आक्रमण करता मोर्चा",
+ "Front dug in": "खाइयों में जमा मोर्चा",
+ "Front giving ground": "पीछे हटता मोर्चा",
+ "Phase line": "चरण रेखा",
+ "Where the front stood half a day or more earlier, with its date.": "आधा दिन या उससे पहले मोर्चा कहाँ था, तिथि सहित।"
 }

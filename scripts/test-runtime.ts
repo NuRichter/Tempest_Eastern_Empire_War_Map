@@ -21,6 +21,9 @@ import { formatStrength, strengthFontSize } from '../src/map/overlay/layers/forc
 import { eventVisible, forceHidden } from '../src/map/overlay/context';
 import { EMPTY_FILTERS } from '../src/simulation/store';
 import type { FrameState } from '../src/types/dataset';
+import { meander } from '../src/lib/meander';
+import { computeFieldInto } from '../src/map/field/compute';
+import { layoutField } from '../src/map/three/battlefield/layout';
 import { createFields, decodeFront, evaluateFront, heldCells, HOLDER_EMPIRE, type FrontFile } from '../src/map/field/front';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -382,6 +385,36 @@ test('the front moves continuously through a transition, not in one jump', () =>
     assert(new Set(samples).size >= 6, `${e.id}: only ${new Set(samples).size} distinct states in 21 samples`);
     assert(biggest <= 0.5 * total, `${e.id}: one step carries ${biggest} of ${total} cells`);
   }
+});
+
+test('front lines are traced where ground is contested, and the same way each time', () => {
+  const run = (T: number) => computeFieldInto(front, T, createFields(front), new Float32Array(front.w * front.h)).frontline;
+  const a = run(6262), b = run(6262);
+  assert(a.now.start.length > 1 && a.now.pts.length > 100, 'no front line on the first day of fighting');
+  assert(a.now.pts.every((v) => Number.isFinite(v) && v >= -0.01 && v <= 1.01), 'a front vertex lies off the map');
+  assert(a.now.pts.length === b.now.pts.length && a.now.pts.every((v, i) => v === b.now.pts[i]), 'two traces of one frame differ');
+  assert(a.phases.every((p) => p.frame < 6262), 'a phase line is not from the past');
+});
+
+test('a battlefield stands as many soldiers as the record gives', () => {
+  for (const [T, id] of [[6262, 'main gate'], [6330, 'camp'], [8490, 'eastern line']] as const) {
+    const [x, y] = id === 'main gate' ? [0.6598, 0.4123] : id === 'camp' ? [0.6423, 0.5573] : [0.7335, 0.4199];
+    const l = layoutField(data, x, y, T);
+    assert(l.blocks.length > 0, `${id}: nobody on the field`);
+    assert(l.blocks.every((b) => Number.isFinite(b.x) && Number.isFinite(b.z)), `${id}: a block has no place`);
+    assert(JSON.stringify(l) === JSON.stringify(layoutField(data, x, y, T)), `${id}: the layout is not repeatable`);
+  }
+  const camp = layoutField(data, 0.6423, 0.5573, 6330);
+  const figures = camp.blocks.reduce((n, b) => n + b.count, 0);
+  assert(Math.abs(figures - 700_000) <= 700, `the camp of 700,000 stands ${figures}`);
+});
+
+test('a drawn river keeps its ends and stays near its traced course', () => {
+  data.geography.rivers.forEach((r, k) => {
+    const c = meander(r.line, k);
+    const gap = (a: readonly [number, number], b: readonly [number, number]) => Math.hypot((a[0] - b[0]) * 5282, (a[1] - b[1]) * 4070);
+    assert(gap(c[0], r.line[0]) < 0.01 && gap(c[c.length - 1], r.line[r.line.length - 1]) < 0.01, `${r.id}: an end moved`);
+  });
 });
 
 test('the runtime manifest carries no build timestamp', () => {

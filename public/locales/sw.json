@@ -843,5 +843,18 @@
  "{strength} at departure": "{strength} wakati wa kuondoka",
  "{v} km a day": "{v} km kwa siku",
  "← Previous event": "← Tukio lililopita",
- "↑↓ to move · Enter to open · results move the timeline and the camera to the record": "↑↓ kusogea · Enter kufungua · matokeo hupeleka rekodi ya matukio na kamera kwenye rekodi"
+ "↑↓ to move · Enter to open · results move the timeline and the camera to the record": "↑↓ kusogea · Enter kufungua · matokeo hupeleka rekodi ya matukio na kamera kwenye rekodi",
+ "Enter the battlefield": "Ingia uwanja wa vita",
+ "Back to the atlas": "Rudi kwenye atlasi",
+ "Overview": "Mandhari yote",
+ "Front rank": "Safu ya mbele",
+ "1 figure = 1 soldier": "Sanamu 1 = askari 1",
+ "1 figure = {n} soldiers": "Sanamu 1 = askari {n}",
+ "Numbers from the record. The arrangement on the ground is reconstructed.": "Idadi zinatoka kwenye kumbukumbu. Mpangilio uwanjani umejengwa upya.",
+ "Open country": "Eneo la wazi",
+ "Front on the attack": "Mstari unaoshambulia",
+ "Front dug in": "Mstari uliojichimbia",
+ "Front giving ground": "Mstari unaorudi nyuma",
+ "Phase line": "Mstari wa awamu",
+ "Where the front stood half a day or more earlier, with its date.": "Mahali mstari ulipokuwa nusu siku au zaidi kabla, pamoja na tarehe."
 }

@@ -1,4 +1,5 @@
 import { INK } from '@/lib/palette';
+import { meander } from '@/lib/meander';
 import { formatKm } from '@/lib/world';
 import { type DrawContext, haloText, isSelected, textWidth } from '@/map/overlay/context';
 import { msg, translate } from '@/i18n';
@@ -35,6 +36,15 @@ export const SYMBOL_LABEL: Record<NonNullable<Place['symbol']>, string> = {
   staging: msg('Staging area'),
   camp: msg('Camp'),
 };
+
+type Line = readonly (readonly [number, number])[];
+const courses = new WeakMap<Line, Line>();
+/** The river as painted on the Terrain Map, kept per traced line. */
+function course(line: Line, seed: number): Line {
+  let c = courses.get(line);
+  if (!c) courses.set(line, (c = meander(line, seed)));
+  return c;
+}
 
 function polyline(dc: DrawContext, pts: readonly (readonly [number, number])[], close = false): boolean {
   const { ctx } = dc;
@@ -154,8 +164,8 @@ export function drawTerrain(dc: DrawContext): void {
       const c = midOf(dc, l.ring, 0.5);
       featureHit(dc, l.id, c, l.name, translate('Lake'));
     }
-    for (const r of geo.rivers) {
-      if (!polyline(dc, r.line)) continue;
+    for (const [k, r] of geo.rivers.entries()) {
+      if (!polyline(dc, course(r.line, k))) continue;
       ctx.globalAlpha = 0.85;
       ctx.strokeStyle = WATER;
       ctx.lineWidth = Math.max(1.2, 2 * s * Math.min(1.4, zoom / 4));

@@ -10,6 +10,8 @@ const nextConfig = {
   // rules, or opt out with 'use no memo' like the MapLibre bridge, are left as they are).
   reactCompiler: process.env.REACT_COMPILER !== '0', // REACT_COMPILER=0 builds without it (A/B measurements)
   poweredByHeader: false,
+  // next dev would otherwise write an AGENTS.md into the repository on every start.
+  agentRules: false,
   // The application ships as a static frontend: no server API, no database,
   // no authentication, no external map key.
   output: 'standalone',

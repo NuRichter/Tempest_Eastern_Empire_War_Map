@@ -843,5 +843,18 @@
  "{strength} at departure": "{strength} bij vertrek",
  "{v} km a day": "{v} km per dag",
  "← Previous event": "← Vorige gebeurtenis",
- "↑↓ to move · Enter to open · results move the timeline and the camera to the record": "↑↓ om te bewegen · Enter om te openen · resultaten verplaatsen tijdlijn en camera naar het item"
+ "↑↓ to move · Enter to open · results move the timeline and the camera to the record": "↑↓ om te bewegen · Enter om te openen · resultaten verplaatsen tijdlijn en camera naar het item",
+ "Enter the battlefield": "Het slagveld betreden",
+ "Back to the atlas": "Terug naar de atlas",
+ "Overview": "Overzicht",
+ "Front rank": "Voorste rij",
+ "1 figure = 1 soldier": "1 figuur = 1 soldaat",
+ "1 figure = {n} soldiers": "1 figuur = {n} soldaten",
+ "Numbers from the record. The arrangement on the ground is reconstructed.": "Aantallen uit de bronnen. De opstelling in het veld is gereconstrueerd.",
+ "Open country": "Open veld",
+ "Front on the attack": "Front in de aanval",
+ "Front dug in": "Ingegraven front",
+ "Front giving ground": "Wijkend front",
+ "Phase line": "Faselijn",
+ "Where the front stood half a day or more earlier, with its date.": "Waar het front een halve dag of langer eerder lag, met datum."
 }

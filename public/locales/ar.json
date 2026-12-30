@@ -843,5 +843,18 @@
  "{strength} at departure": "{strength} عند الانطلاق",
  "{v} km a day": "{v} km في اليوم",
  "← Previous event": "→ الحدث السابق",
- "↑↓ to move · Enter to open · results move the timeline and the camera to the record": "↑↓ للتنقل · Enter للفتح · النتائج تنقل الخط الزمني والكاميرا إلى السجل"
+ "↑↓ to move · Enter to open · results move the timeline and the camera to the record": "↑↓ للتنقل · Enter للفتح · النتائج تنقل الخط الزمني والكاميرا إلى السجل",
+ "Enter the battlefield": "ادخل ساحة المعركة",
+ "Back to the atlas": "العودة إلى الأطلس",
+ "Overview": "نظرة عامة",
+ "Front rank": "الصف الأمامي",
+ "1 figure = 1 soldier": "مجسم واحد = جندي واحد",
+ "1 figure = {n} soldiers": "مجسم واحد = {n} جندي",
+ "Numbers from the record. The arrangement on the ground is reconstructed.": "الأعداد من السجل. أما الترتيب على الأرض فمعاد بناؤه.",
+ "Open country": "أرض مفتوحة",
+ "Front on the attack": "جبهة مهاجمة",
+ "Front dug in": "جبهة متخندقة",
+ "Front giving ground": "جبهة متراجعة",
+ "Phase line": "خط المرحلة",
+ "Where the front stood half a day or more earlier, with its date.": "موضع الجبهة قبل نصف يوم أو أكثر، مع تاريخه."
 }

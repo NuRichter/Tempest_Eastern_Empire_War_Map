@@ -843,5 +843,18 @@
  "{strength} at departure": "যাত্রার সময় {strength}",
  "{v} km a day": "দৈনিক {v} km",
  "← Previous event": "← আগের ঘটনা",
- "↑↓ to move · Enter to open · results move the timeline and the camera to the record": "↑↓ দিয়ে সরান · Enter দিয়ে খুলুন · ফলাফলে টাইমলাইন ও ক্যামেরা সেই রেকর্ডে চলে যায়"
+ "↑↓ to move · Enter to open · results move the timeline and the camera to the record": "↑↓ দিয়ে সরান · Enter দিয়ে খুলুন · ফলাফলে টাইমলাইন ও ক্যামেরা সেই রেকর্ডে চলে যায়",
+ "Enter the battlefield": "যুদ্ধক্ষেত্রে প্রবেশ করুন",
+ "Back to the atlas": "অ্যাটলাসে ফিরুন",
+ "Overview": "সামগ্রিক দৃশ্য",
+ "Front rank": "সামনের সারি",
+ "1 figure = 1 soldier": "১টি মূর্তি = ১ জন সৈন্য",
+ "1 figure = {n} soldiers": "১টি মূর্তি = {n} জন সৈন্য",
+ "Numbers from the record. The arrangement on the ground is reconstructed.": "সংখ্যা নথি থেকে নেওয়া। মাঠের বিন্যাস পুনর্নির্মিত।",
+ "Open country": "খোলা প্রান্তর",
+ "Front on the attack": "আক্রমণরত রণাঙ্গন",
+ "Front dug in": "পরিখায় অবস্থিত রণাঙ্গন",
+ "Front giving ground": "পিছু হটা রণাঙ্গন",
+ "Phase line": "পর্যায় রেখা",
+ "Where the front stood half a day or more earlier, with its date.": "অর্ধেক দিন বা তার আগে রণাঙ্গন কোথায় ছিল, তারিখসহ।"
 }

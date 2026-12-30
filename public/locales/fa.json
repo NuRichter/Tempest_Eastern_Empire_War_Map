@@ -843,5 +843,18 @@
  "{strength} at departure": "{strength} هنگام حرکت",
  "{v} km a day": "{v} km در روز",
  "← Previous event": "→ رویداد قبلی",
- "↑↓ to move · Enter to open · results move the timeline and the camera to the record": "↑↓ برای جابه‌جایی · Enter برای باز کردن · نتیجه‌ها خط زمان و دوربین را به آن مورد می‌برند"
+ "↑↓ to move · Enter to open · results move the timeline and the camera to the record": "↑↓ برای جابه‌جایی · Enter برای باز کردن · نتیجه‌ها خط زمان و دوربین را به آن مورد می‌برند",
+ "Enter the battlefield": "ورود به میدان نبرد",
+ "Back to the atlas": "بازگشت به اطلس",
+ "Overview": "نمای کلی",
+ "Front rank": "صف مقدم",
+ "1 figure = 1 soldier": "هر پیکره = ۱ سرباز",
+ "1 figure = {n} soldiers": "هر پیکره = {n} سرباز",
+ "Numbers from the record. The arrangement on the ground is reconstructed.": "شمار نیروها از اسناد است. آرایش روی زمین بازسازی شده است.",
+ "Open country": "دشت باز",
+ "Front on the attack": "جبهه در حال حمله",
+ "Front dug in": "جبهه سنگرگرفته",
+ "Front giving ground": "جبهه در حال عقب‌نشینی",
+ "Phase line": "خط مرحله",
+ "Where the front stood half a day or more earlier, with its date.": "جای جبهه نیم روز یا بیشتر پیش از این، همراه با تاریخ."
 }
