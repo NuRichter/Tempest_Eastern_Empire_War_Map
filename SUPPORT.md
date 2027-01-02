@@ -12,8 +12,8 @@
 
 | Kebutuhan | Tempatnya |
 |:--|:--|
-| 📖 Cara memasang, menjalankan, atau men-deploy | [README → Mulai dalam 60 Detik](./README.md#-mulai-dalam-60-detik) |
-| 🛠️ Error umum (peta kosong, dataset tidak termuat, bendera hilang) | [README → Troubleshooting](./README.md#-troubleshooting) |
+| 📖 Cara memasang, menjalankan, atau men-deploy | [README → Jalankan sendiri](./README.md#jalankan-sendiri) |
+| 🛠️ Error umum (peta kosong, dataset tidak termuat, bendera hilang) | [README → Jalankan sendiri](./README.md#jalankan-sendiri) |
 | 🐛 Menemukan bug di aplikasi | [Buka issue baru](https://github.com/NuRichter/Tempest_Eastern_Empire_War_Map/issues/new) |
 | 📚 Menemukan kesalahan data (angka, urutan, lokasi) | [Buka issue baru](https://github.com/NuRichter/Tempest_Eastern_Empire_War_Map/issues/new) dengan bukti sumber |
 | 💡 Ide fitur atau pertanyaan umum | [Issues](https://github.com/NuRichter/Tempest_Eastern_Empire_War_Map/issues) |
